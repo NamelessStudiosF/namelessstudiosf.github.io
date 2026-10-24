@@ -1,0 +1,366 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Nameless Studio</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: an unlabeled cartridge. A huge wordmark with the word "Studio" blacked out under a hatched redaction bar, then a plain index of projects and a devlog that reads like a changelog. */
+:root{
+  --bg:#ebeae6;
+  --surface:#f6f5f2;
+  --fg:#16181d;
+  --muted:#5b5f69;
+  --line:#c9c8c2;
+  --accent:#2d45f0;
+  --accent-ink:#ffffff;
+  --good:#1d7a4d;
+  --warn:#9a5b00;
+  --f-display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#101218;--surface:#171a22;--fg:#eceae4;--muted:#9a9ea9;--line:#2b2f3a;
+    --accent:#8795ff;--accent-ink:#0d1030;--good:#5fd39a;--warn:#e7b25a;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#101218;--surface:#171a22;--fg:#eceae4;--muted:#9a9ea9;--line:#2b2f3a;
+  --accent:#8795ff;--accent-ink:#0d1030;--good:#5fd39a;--warn:#e7b25a;color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:17px;line-height:1.6;
+  padding-block:0 3rem;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1120px;margin:0 auto}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.05}
+.mono{font-family:var(--f-mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+
+/* header */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--bg);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:.8rem}
+.logo{font-family:var(--f-display);font-weight:800;font-size:1.1rem;text-decoration:none;letter-spacing:-.01em;display:flex;align-items:center;gap:.55rem}
+.logo i{display:inline-block;width:.95rem;height:.95rem;border:2px solid var(--fg);background:repeating-linear-gradient(135deg,var(--fg) 0 2px,transparent 2px 5px)}
+nav{display:flex;align-items:center;gap:1.1rem;font-size:.95rem}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{color:var(--fg)}
+.theme{font:inherit;font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;background:none;color:var(--fg);border:1px solid var(--line);padding:.35rem .6rem;cursor:pointer}
+.theme:hover{border-color:var(--fg)}
+@media (max-width:560px){nav a.hide-sm{display:none}nav{gap:.7rem}}
+
+/* hero */
+.hero{padding-block:clamp(2.5rem,7vw,5.5rem) clamp(2rem,5vw,3.5rem)}
+.hero .mono{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-bottom:1.6rem}
+.hero h1{font-weight:800;font-size:clamp(3.4rem,15.5vw,10.5rem);letter-spacing:-.045em;line-height:.88}
+.redact{display:flex;align-items:center;gap:1rem;margin-top:.6rem}
+.redact .bar{flex:1;height:clamp(2rem,6vw,4rem);border:2px solid var(--fg);background:repeating-linear-gradient(135deg,var(--fg) 0 3px,transparent 3px 9px);min-width:0}
+.redact span{font-family:var(--f-mono);font-size:clamp(.8rem,2.4vw,1.1rem);letter-spacing:.14em;text-transform:uppercase}
+.lede{max-width:34rem;font-size:1.2rem;margin:2rem 0 1.6rem;color:var(--fg)}
+.cta{display:flex;flex-wrap:wrap;gap:.7rem}
+.btn{display:inline-flex;align-items:center;gap:.5rem;padding:.7rem 1.15rem;font:inherit;font-weight:600;font-size:.95rem;text-decoration:none;border:2px solid var(--fg);background:var(--fg);color:var(--bg);cursor:pointer}
+.btn.alt{background:transparent;color:var(--fg)}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+/* sections */
+section{padding-block:clamp(2.5rem,6vw,4.5rem);border-top:1px solid var(--line)}
+.sec-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:1rem 2rem;margin-bottom:2rem}
+.sec-head h2{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.03em}
+.sec-head p{margin:.5rem 0 0;color:var(--muted);max-width:34rem}
+
+.filters{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{font-family:var(--f-mono);font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;padding:.4rem .75rem;border:1px solid var(--line);background:transparent;color:var(--muted);cursor:pointer}
+.chip:hover{border-color:var(--fg);color:var(--fg)}
+.chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+
+/* projects */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:1.4rem}
+.card{background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+.card .art{color:var(--accent);border-bottom:1px solid var(--line);background:var(--bg);line-height:0}
+.card .art svg{width:100%;height:auto;display:block}
+.card .body{padding:1.1rem 1.2rem 1.3rem;display:flex;flex-direction:column;gap:.6rem;min-width:0}
+.card h3{font-size:1.55rem;font-weight:800;letter-spacing:-.02em}
+.card p{margin:0;color:var(--muted);font-size:.97rem}
+.meta{display:flex;flex-wrap:wrap;gap:.35rem .8rem;align-items:center}
+.status{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;display:inline-flex;align-items:center;gap:.4rem}
+.status::before{content:"";width:.55rem;height:.55rem;background:currentColor;display:inline-block}
+.status.released{color:var(--good)}
+.status.dev{color:var(--accent)}
+.status.proto{color:var(--warn)}
+.sample{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;border:1px dashed var(--muted);color:var(--muted);padding:.05rem .4rem}
+.links{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;margin-top:.3rem;font-size:.92rem;font-weight:600}
+.links a{text-underline-offset:3px}
+.empty{padding:2rem;border:1px dashed var(--line);color:var(--muted)}
+
+/* devlog */
+.log{border-top:1px solid var(--line)}
+.log details{border-bottom:1px solid var(--line)}
+.log summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:7.5rem 1fr auto;gap:.4rem 1.5rem;align-items:baseline;padding:1.2rem 0}
+.log summary::-webkit-details-marker{display:none}
+.log summary h3{font-size:clamp(1.25rem,3.4vw,1.7rem);font-weight:500;letter-spacing:-.01em;line-height:1.2}
+.log summary:hover h3{color:var(--accent)}
+.log .tags{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:flex-end}
+.log .tag{font-family:var(--f-mono);font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:.05rem .45rem}
+.log .plus{font-family:var(--f-mono);color:var(--muted)}
+.log details[open] .plus::after{content:"–"}
+.log details:not([open]) .plus::after{content:"+"}
+.log .post{padding:0 0 1.8rem;margin-left:9rem;max-width:42rem}
+.log .post p{margin:0 0 1rem}
+.log .post p:last-child{margin:0}
+@media (max-width:700px){
+  .log summary{grid-template-columns:1fr auto}
+  .log summary .mono{grid-column:1 / -1}
+  .log summary .tags{display:none}
+  .log .post{margin-left:0}
+}
+
+/* about + contact */
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:2.5rem}
+.cols>*{min-width:0}
+.about p{margin:0 0 1rem;max-width:36rem}
+.facts{display:grid;gap:0;border-top:1px solid var(--line)}
+.facts div{display:flex;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--line)}
+.facts dt,.facts dd{margin:0}
+.facts dd{font-weight:600;text-align:right}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:.7rem;margin-top:1rem}
+.mail code{font-family:var(--f-mono);font-size:1rem;border:1px solid var(--line);background:var(--surface);padding:.55rem .8rem;overflow-wrap:anywhere}
+footer{padding-top:2rem;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Nameless Studio, back to top"><i></i>Nameless Studio</a>
+    <nav aria-label="Main">
+      <a href="#projects">Projects</a>
+      <a href="#devlog">Devlog</a>
+      <a class="hide-sm" href="#about">About</a>
+      <a class="hide-sm" href="#contact">Contact</a>
+      <button class="theme" id="theme" type="button" aria-label="Switch colour theme">Theme</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="top">
+  <div class="hero">
+    <div class="mono"><span>Games</span><span>Digital work</span><span>Devlogs</span></div>
+    <h1>Nameless</h1>
+    <div class="redact" aria-label="Studio"><div class="bar" aria-hidden="true"></div><span>Studio</span></div>
+    <p class="lede">An independent studio making games and digital projects. This is where the finished work lives, along with notes on how it gets built.</p>
+    <div class="cta">
+      <a class="btn" href="#projects">See the projects</a>
+      <a class="btn alt" href="#devlog">Read the devlog</a>
+    </div>
+  </div>
+
+  <section id="projects" aria-labelledby="h-projects">
+    <div class="sec-head">
+      <div>
+        <h2 id="h-projects">Projects</h2>
+        <p>Games, tools and digital pieces, newest first.</p>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section id="devlog" aria-labelledby="h-devlog">
+    <div class="sec-head">
+      <div>
+        <h2 id="h-devlog">Devlog</h2>
+        <p>Development topics, decisions and things that went wrong. Tap an entry to read it.</p>
+      </div>
+    </div>
+    <div class="log" id="log"></div>
+  </section>
+
+  <section id="about" aria-labelledby="h-about">
+    <div class="sec-head"><h2 id="h-about">About</h2></div>
+    <div class="cols">
+      <div class="about" id="about-text"></div>
+      <dl class="facts" id="facts"></dl>
+    </div>
+  </section>
+
+  <section id="contact" aria-labelledby="h-contact">
+    <div class="sec-head"><h2 id="h-contact">Contact</h2></div>
+    <div class="cols">
+      <div>
+        <p id="contact-text" style="margin:0;max-width:32rem"></p>
+        <div class="mail">
+          <code id="mail"></code>
+          <button class="btn alt" id="copy" type="button">Copy address</button>
+        </div>
+      </div>
+      <div class="mono" id="contact-note" style="align-self:end"></div>
+    </div>
+  </section>
+
+  <footer class="mono">
+    <span id="year"></span>
+    <span>Built to read on phone and PC</span>
+  </footer>
+</main>
+
+<script>
+/* ============ EDIT YOUR CONTENT HERE ============
+   Entries marked sample:true show a "Sample" tag. Replace them with your own
+   work and remove that line. type: "Game" | "Digital" | "Tool"
+   status: "released" | "dev" | "proto" */
+const SITE = {
+  about: [
+    "Nameless Studio is a small independent team that builds games and digital projects, from first prototype to release.",
+    "We publish the work here and write about the development side too: engines, design decisions, tools and mistakes."
+  ],
+  facts: [["Focus","Games & digital"],["Platforms","PC and mobile"],["Based in","Sweden"],["Founded","2026"]],
+  contact: "For collaborations, press or just to say hello, write to the studio.",
+  email: "hello@your-domain.com",
+  emailSample: true
+};
+
+const PROJECTS = [
+  { title:"Target Rush", type:"Game", status:"released", platform:"Android · Browser",
+    text:"A first-person aim-training game played in landscape. Clear 5 levels, from Warm-up to The Gauntlet, by shooting every target before the timer runs out. Targets get faster and smaller each level. Choose between the AK-47, Desert Eagle and Kar98 sniper, each with its own recoil, reload and sound. Built with HTML5 and WebGL.", links:[["Play in browser","target-rush/"]] },
+  { title:"Picket Ship", type:"Game", status:"released", platform:"Android · Browser",
+    text:"A single-player radar-defence game. Command a warship in a night sea, sweep the radar beam over incoming missiles and submarines, and hold the lock until they turn away. Three hits sink you, and the pace climbs with your score. Your best score is saved on the device.", links:[["Play in browser","picket-ship/"],["Source on GitHub","https://github.com/NamelessStudiosF/Picket_Ship"]] }
+];
+
+const POSTS = [
+  { date:"2026-10-18", title:"Why we cut the inventory system", tags:["Design","Hollow Signal"], sample:true,
+    body:[
+      "Hollow Signal started with a full inventory: items, slots, stacking. After three playtests nobody opened it. Players cared about the signal paths, not the bag.",
+      "We removed it and folded the three items that mattered into the level itself. Build time for a new level dropped from a day to a couple of hours."
+    ]},
+  { date:"2026-10-02", title:"One codebase for phone and PC", tags:["Tech","Cross-platform"], sample:true,
+    body:[
+      "Both versions share the same game logic and differ only in input and layout. Touch targets are sized from physical screen size, not pixels, so a finger lands where it should on any device.",
+      "The biggest saving was a single input layer that turns taps, clicks and gamepad presses into the same set of actions."
+    ]},
+  { date:"2026-09-20", title:"First playable: what we learned", tags:["Devlog","Production"], sample:true,
+    body:[
+      "Eight weeks in, we had something a stranger could finish. Most of what we learned was about scope: the first playable should be the smallest version that still feels like the game.",
+      "Next up is audio, which so far is placeholder beeps."
+    ]}
+];
+/* ================================================= */
+
+const $ = (s, r=document) => r.querySelector(s);
+const STATUS = { released:"Released", dev:"In development", proto:"Prototype" };
+function el(tag, attrs={}, kids=[]){
+  const n = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs)){
+    if (k==="class") n.className=v; else if (k==="text") n.textContent=v; else n.setAttribute(k,v);
+  }
+  (Array.isArray(kids)?kids:[kids]).forEach(c=>n.append(c));
+  return n;
+}
+function hash(s){ let h=1779033703^s.length; for(let i=0;i<s.length;i++){h=Math.imul(h^s.charCodeAt(i),3432918353);h=h<<13|h>>>19} return h>>>0 }
+function rng(a){ return function(){ a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296 } }
+function art(seed){
+  const r = rng(hash(seed)), cols=20, rows=11, ns="http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(ns,"svg");
+  svg.setAttribute("viewBox",`0 0 ${cols*10} ${rows*10}`);
+  svg.setAttribute("role","img"); svg.setAttribute("aria-label","Generated pixel pattern for "+seed);
+  const levels=[0,0,.12,.25,.5,1];
+  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++){
+    const edge = Math.abs(x-cols/2)/(cols/2);
+    const o = levels[Math.floor(r()*levels.length*(1-edge*.35))] || 0;
+    if(!o) continue;
+    const rect=document.createElementNS(ns,"rect");
+    rect.setAttribute("x",x*10+1);rect.setAttribute("y",y*10+1);rect.setAttribute("width",8);rect.setAttribute("height",8);
+    rect.setAttribute("fill","currentColor");rect.setAttribute("fill-opacity",o);
+    svg.append(rect);
+  }
+  return svg;
+}
+
+/* projects */
+let filter = "All";
+function renderFilters(){
+  const types = ["All", ...new Set(PROJECTS.map(p=>p.type))];
+  const box = $("#filters"); box.replaceChildren();
+  types.forEach(t=>{
+    const b = el("button",{class:"chip",type:"button","aria-pressed":String(t===filter),text:t});
+    b.addEventListener("click",()=>{filter=t;renderFilters();renderProjects()});
+    box.append(b);
+  });
+}
+function renderProjects(){
+  const grid = $("#grid"); grid.replaceChildren();
+  const list = PROJECTS.filter(p=>filter==="All"||p.type===filter).sort((a,b)=>(b.year||0)-(a.year||0));
+  if(!list.length){ grid.append(el("div",{class:"empty",text:"Nothing in this category yet."})); return; }
+  list.forEach(p=>{
+    const meta = el("div",{class:"meta"},[
+      el("span",{class:"status "+p.status,text:STATUS[p.status]||p.status}),
+      el("span",{class:"mono",text:[p.type,p.platform,p.year].filter(Boolean).join(" · ")})
+    ]);
+    if(p.sample) meta.append(el("span",{class:"sample",text:"Sample"}));
+    const links = el("div",{class:"links"});
+    (p.links||[]).forEach(([label,href])=>links.append(el("a",{href,text:label+" →"})));
+    const card = el("article",{class:"card"},[
+      el("div",{class:"art"},art(p.title)),
+      el("div",{class:"body"},[ el("h3",{text:p.title}), meta, el("p",{text:p.text}), links ])
+    ]);
+    grid.append(card);
+  });
+}
+
+/* devlog */
+function fmt(d){
+  try{ return new Date(d+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}) }catch(e){ return d }
+}
+function renderLog(){
+  const log = $("#log"); log.replaceChildren();
+  [...POSTS].sort((a,b)=>b.date.localeCompare(a.date)).forEach(p=>{
+    const tags = el("span",{class:"tags"}, p.tags.map(t=>el("span",{class:"tag",text:t})));
+    const sum = el("summary",{},[
+      el("span",{class:"mono",text:fmt(p.date)}),
+      el("h3",{text:p.title}),
+      el("span",{class:"plus","aria-hidden":"true"})
+    ]);
+    sum.insertBefore(tags, sum.lastChild);
+    const body = el("div",{class:"post"}, p.body.map(t=>el("p",{text:t})));
+    if(p.sample) body.append(el("p",{},el("span",{class:"sample",text:"Sample entry"})));
+    log.append(el("details",{},[sum,body]));
+  });
+}
+
+/* about / contact */
+function renderStatic(){
+  const about=$("#about-text"); SITE.about.forEach(t=>about.append(el("p",{text:t})));
+  const f=$("#facts"); SITE.facts.forEach(([k,v])=>f.append(el("div",{},[el("dt",{class:"mono",text:k}),el("dd",{text:v})])));
+  $("#contact-text").textContent = SITE.contact;
+  $("#mail").textContent = SITE.email;
+  $("#contact-note").textContent = SITE.emailSample ? "Placeholder address. Replace it with the studio's real one." : "";
+  $("#year").textContent = "© " + new Date().getFullYear() + " Nameless Studio";
+  $("#copy").addEventListener("click", async e=>{
+    const btn=e.currentTarget;
+    try{ await navigator.clipboard.writeText(SITE.email); btn.textContent="Copied"; }
+    catch(err){ const r=document.createRange(); r.selectNodeContents($("#mail")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent="Press copy on your keyboard"; }
+    setTimeout(()=>btn.textContent="Copy address",2000);
+  });
+}
+
+/* theme */
+(function(){
+  const root=document.documentElement, btn=$("#theme");
+  try{ const t=localStorage.getItem("ns-theme"); if(t) root.setAttribute("data-theme",t); }catch(e){}
+  btn.addEventListener("click",()=>{
+    const dark = root.getAttribute("data-theme")==="dark" ||
+      (!root.getAttribute("data-theme") && matchMedia("(prefers-color-scheme: dark)").matches);
+    const next = dark ? "light" : "dark";
+    root.setAttribute("data-theme",next);
+    try{ localStorage.setItem("ns-theme",next) }catch(e){}
+  });
+})();
+
+renderFilters(); renderProjects(); renderLog(); renderStatic();
+</script>
+</body></html>
