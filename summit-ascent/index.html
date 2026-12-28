@@ -161,7 +161,7 @@ Princeton University and LICENSEE agrees to preserve same.
     }
 
     /* snow and sparks sit above the scenery */
-    #alpine-canvas { z-index: 1; }
+    #alpine-canvas { z-index: 2; }
     #stage { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 0.8s ease; }
     body.playing #stage { opacity: 1; }
     body.playing #scenery { display: none; }
@@ -1511,6 +1511,40 @@ Princeton University and LICENSEE agrees to preserve same.
     });
 
     let sparks = [];
+    // Alpine events: powder avalanches and tumbling rockfall on the layered ridges.
+    let mountainEvents = [];
+    let nextMountainEvent = performance.now() + 1800 + Math.random() * 3500;
+    function startMountainEvent(now) {
+      if (calmMotion || now < nextMountainEvent) return;
+      const avalanche = Math.random() < 0.48;
+      const ridgeTop = canvas.height * (0.32 + Math.random() * 0.22);
+      const x = canvas.width * (0.12 + Math.random() * 0.76);
+      if (avalanche) {
+        const count = 42 + Math.floor(Math.random() * 48);
+        for (let i = 0; i < count; i++) mountainEvents.push({ kind: "snow", x: x + (Math.random() - 0.5) * 24, y: ridgeTop + Math.random() * 14, vx: (Math.random() - 0.5) * 1.6 + (x < canvas.width * 0.5 ? 1.2 : -1.2), vy: 1.2 + Math.random() * 2.4, r: 1.5 + Math.random() * 4.5, life: 1, decay: 0.004 + Math.random() * 0.006 });
+      } else {
+        const count = 2 + Math.floor(Math.random() * 4);
+        for (let i = 0; i < count; i++) mountainEvents.push({ kind: "rock", x: x + (Math.random() - 0.5) * 90, y: ridgeTop + Math.random() * 55, vx: (Math.random() - 0.5) * 2.4, vy: 1.3 + Math.random() * 2.1, r: 3 + Math.random() * 6, spin: Math.random() * 6, life: 1, decay: 0.004 + Math.random() * 0.004 });
+      }
+      nextMountainEvent = now + 6500 + Math.random() * 10500;
+    }
+    function drawMountainEvents(now) {
+      startMountainEvent(now);
+      mountainEvents = mountainEvents.filter(p => p.life > 0 && p.y < canvas.height * 0.9);
+      for (const p of mountainEvents) {
+        p.x += p.vx; p.y += p.vy; p.vy += p.kind === "rock" ? 0.055 : 0.018; p.life -= p.decay;
+        ctx.globalAlpha = Math.max(0, p.life) * (p.kind === "snow" ? 0.72 : 0.95);
+        if (p.kind === "snow") {
+          ctx.fillStyle = "#e8f5ff"; ctx.shadowColor = "#dbeafe"; ctx.shadowBlur = 9;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        } else {
+          p.spin += p.vy * 0.08; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.spin);
+          ctx.fillStyle = "#303943"; ctx.strokeStyle = "rgba(203,213,225,.8)"; ctx.lineWidth = 1; ctx.shadowColor = "#020617"; ctx.shadowBlur = 7;
+          ctx.beginPath(); ctx.moveTo(-p.r, -p.r * 0.55); ctx.lineTo(-p.r * 0.35, -p.r); ctx.lineTo(p.r * 0.9, -p.r * 0.35); ctx.lineTo(p.r * 0.65, p.r * 0.72); ctx.lineTo(-p.r * 0.55, p.r * 0.8); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+      }
+      ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
     function celebrate(amount) {
       if (calmMotion) return;
       for (let i = 0; i < amount; i++) {
@@ -1539,6 +1573,7 @@ Princeton University and LICENSEE agrees to preserve same.
         ctx.fillStyle = k.color;
         ctx.fillRect(k.x, k.y, 5, 5);
       }
+      drawMountainEvents(performance.now());
       ctx.globalAlpha = 1;
     }
 
@@ -1825,7 +1860,7 @@ Princeton University and LICENSEE agrees to preserve same.
 
       // Lit rock and snow, computed pixel by pixel once, a few rows at a time
       function paintMountain() {
-        const S = 4.5, W = 200 * S, H = 300 * S;
+        const S = 6, W = 200 * S, H = 300 * S;
         const sprite = document.createElement("canvas");
         sprite.width = W; sprite.height = H;
         const sg = sprite.getContext("2d");
@@ -1847,17 +1882,21 @@ Princeton University and LICENSEE agrees to preserve same.
               const light = Math.max(0, (nx * -0.68 + ny * -0.42 + 0.6) / len);
               const snowLine = 135 + (noise(x / 17, y / 17) - 0.5) * 80 + (noise(x / 4, y / 4) - 0.5) * 24;
               const gully = ridged(x / 6, y / 17, 4);
+              const creviceShade = 0.76 + (1 - gully) * 0.3;
               const snow = Math.max(0, Math.min(1, (snowLine - y) / 22 + (gully - 0.62) * 3.2 - Math.max(0, y - 215) / 30));
-              const grain = noise(x * 1.7, y * 1.7) * 0.5 + noise(x / 2.5, y * 1.4) * 0.5;
-              const rockTone = 0.65 + grain * 0.7;
-              const base = [ (98 * rockTone) * (1 - snow) + 238 * snow,
-                             (86 * rockTone) * (1 - snow) + 243 * snow,
-                             (82 * rockTone) * (1 - snow) + 252 * snow ];
+              const grain = noise(x * 1.7, y * 1.7) * 0.35 + noise(x / 2.5, y * 1.4) * 0.35 + noise(x * 3.8, y * 4.2) * 0.3;
+              const strataPhase = y * 0.42 + noise(x / 7, y / 9) * 5 + noise(x / 2.2, y / 3.8) * 1.6;
+              const strata = Math.pow(Math.max(0, 1 - Math.abs(Math.sin(strataPhase))), 9) * (1 - snow);
+              const fracture = ridged(x / 2.7, y / 3.4, 3);
+              const rockTone = 0.62 + grain * 0.62 - strata * 0.15 - fracture * 0.12;
+              const base = [ (103 * rockTone + strata * 18) * (1 - snow) + 238 * snow,
+                             (101 * rockTone + strata * 17) * (1 - snow) + 244 * snow,
+                             (101 * rockTone + strata * 15) * (1 - snow) + 252 * snow ];
               const sun = [1.55, 1.3, 1.08], shade = [0.3, 0.42, 0.66];
               const haze = Math.max(0, Math.min(0.8, (y - 225) / 80));
               const i = (row * W + px) * 4;
               for (let c = 0; c < 3; c++) {
-                const lit = base[c] * (shade[c] + sun[c] * light * 0.85);
+                const lit = base[c] * (shade[c] + sun[c] * light * 0.85) * creviceShade;
                 image.data[i + c] = lit * (1 - haze) + [96, 122, 158][c] * haze;
               }
               image.data[i + 3] = 255 * Math.min(1, (300 - y) / 22);
@@ -2065,11 +2104,22 @@ Princeton University and LICENSEE agrees to preserve same.
         }
 
         // waving flag
-        const wave = calmMotion ? 0 : Math.sin(now / 220) * 2;
-        g.strokeStyle = "#e2e8f0"; g.lineWidth = 1.4; trace([[105, 24], [105, 1]]); g.stroke();
-        g.fillStyle = "#ef4444"; g.beginPath(); g.moveTo(105, 2);
-        g.quadraticCurveTo(115, 2 + wave, 126, 7 - wave);
-        g.quadraticCurveTo(115, 9 + wave, 105, 14); g.fill();
+        const wind = Math.sin(now / 360) * 1.6 + Math.sin(now / 710 + 0.8) * 0.65;
+        g.lineCap = "round";
+        g.strokeStyle = "rgba(15,23,42,0.55)"; g.lineWidth = 2.2; trace([[105.5, 24], [105.5, 1.2]]); g.stroke();
+        const pole = g.createLinearGradient(104.5, 0, 106.5, 0);
+        pole.addColorStop(0, "#94a3b8"); pole.addColorStop(0.48, "#fff"); pole.addColorStop(1, "#64748b");
+        g.strokeStyle = pole; g.lineWidth = 1.25; trace([[105, 24], [105, 1]]); g.stroke();
+        const tipX = 126 + wind * 1.35, topY = 2 + wind * 0.24, bottomY = 14 + wind * 0.55;
+        g.beginPath(); g.moveTo(105, 2);
+        g.bezierCurveTo(112, 1 + wind * 0.35, 119, 3 + wind * 0.85, tipX, 7 - wind * 0.28);
+        g.bezierCurveTo(119, 9 + wind * 1.05, 112, 12 + wind * 0.9, 105, bottomY);
+        g.closePath();
+        const cloth = g.createLinearGradient(105, topY, tipX, bottomY);
+        cloth.addColorStop(0, "#fb4b4b"); cloth.addColorStop(0.58, "#e52d38"); cloth.addColorStop(1, "#a91125");
+        g.fillStyle = cloth; g.fill();
+        g.strokeStyle = "rgba(255,235,235,0.34)"; g.lineWidth = 0.45;
+        g.beginPath(); g.moveTo(106, 3); g.quadraticCurveTo(111, 7 + wind * 0.35, 106, 12 + wind * 0.3); g.stroke();
 
         // snow kicked up: a little when walking, a lot when running
         if (moving && Math.random() < (gait === "walk" ? 0.25 : 0.95)) {
@@ -2448,7 +2498,7 @@ Princeton University and LICENSEE agrees to preserve same.
         storm:  { cloud: 1.35, fog: 0.70, rays: 0,    rain: 1,   snow: 0, ice: 0, sat: 0.45, expo: 0.55, tint: [0.88, 0.94, 1.12], fogCol: [0.24, 0.28, 0.40] }
       };
       const current = JSON.parse(JSON.stringify(LOOKS.sunny));
-      let gl, view, at, textures, fade = 1, clock = 0, last = 0, quality = 0.75, slow = 0, ready = false;
+      let gl, view, at, textures, fade = 1, clock = 0, last = 0, quality = 1, slow = 0, ready = false;
 
       function init() {
         try {
@@ -2484,7 +2534,9 @@ Princeton University and LICENSEE agrees to preserve same.
         gl.activeTexture(gl.TEXTURE0 + unit);
         gl.bindTexture(gl.TEXTURE_2D, textures[unit]);
         gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture);
-        [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR]]
+        // The procedural vista is uploaded at viewport-sized (often NPOT) dimensions.
+        // Mipmaps make WebGL 1 treat those textures as incomplete, which can blank the sky layer.
+        [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]
           .forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
       }
 
@@ -2506,7 +2558,7 @@ Princeton University and LICENSEE agrees to preserve same.
         const dt = Math.min(0.1, gap || 0.033);
         // lower the resolution if the device cannot keep up
         slow = gap > 0.075 && last ? slow + 1 : Math.max(0, slow - 1);
-        if (slow > 25 && quality > 0.4) { quality -= 0.12; slow = 0; }
+        if (slow > 45 && quality > 0.72) { quality = Math.max(0.72, quality - 0.08); slow = 0; }
         last = now;
         const moving = weather.animated();
         if (moving) clock += dt;
@@ -2519,7 +2571,7 @@ Princeton University and LICENSEE agrees to preserve same.
           else current[key] += (look[key] - current[key]) * ease;
         }
 
-        const scale = quality * Math.min(1, 1500 / window.innerWidth);
+        const scale = quality * Math.min(window.devicePixelRatio || 1, 2, 1800 / window.innerWidth);
         const w = Math.round(window.innerWidth * scale), h = Math.round(window.innerHeight * scale);
         if (view.width !== w || view.height !== h) { view.width = w; view.height = h; gl.viewport(0, 0, w, h); }
         // cover the screen without stretching the picture
@@ -39412,17 +39464,92 @@ Harry and Tonto|1974|Comedy;Drama|Art Carney;Ellen Burstyn;Larry Hagman|Harry_an
       return q;
     }
 
+    // Add 10,000 more offline questions from new letter-pair challenges over
+    // the already bundled GeoNames city and Olympic athlete datasets.
+    function extraLetterQuestions(subjects, prefix, category, limit, keyFor) {
+      const out = [];
+      for (const subject of subjects) {
+        const names = [...new Set(subject.found.flatMap(([, list]) => list))];
+        const found = makeMoreQuestions(names, keyFor(subject));
+        for (const [condition, list] of found) {
+          if (out.length >= limit) return out;
+          out.push({
+            id: `${prefix}:${subject.subject}:extra:${condition}`,
+            subject: subject.subject,
+            list,
+            ...subject.make(condition)
+          });
+        }
+      }
+      if (out.length !== limit) throw new Error(`Could not build ${limit} additional ${category} questions (built ${out.length}).`);
+      return out;
+    }
+
+    function extraCityQuestions() {
+      return extraLetterQuestions(citySubjects(), "city", "Geography", 5000, () => lettersOnly);
+    }
+
+    function footballQuestions() {
+      const aliases = {};
+      const familyFirst = new Set(["CHN", "KOR", "PRK", "TPE"]);
+      const players = [];
+      BANKS.athletes.split("\n").forEach(line => {
+        const [name, noc, sports] = line.split("|");
+        if (!sports.split(";").some(item => item === "Football")) return;
+        const parts = name.split(" ");
+        const surname = familyFirst.has(noc) ? parts[0] : parts[parts.length - 1];
+        players.push({ name, key: lettersOnly(surname) });
+        aliases[name] = parts.length > 2 ? [surname, `${parts[0]} ${parts[parts.length - 1]}`] : [surname];
+      });
+      const groups = new Map();
+      const add = (condition, name) => {
+        if (!groups.has(condition)) groups.set(condition, []);
+        groups.get(condition).push(name);
+      };
+      for (const { name, key } of players) {
+        const letters = [...new Set(key)].sort();
+        for (let i = 0; i < letters.length; i++) {
+          for (let j = i + 1; j < letters.length; j++) add(`containing both “${letters[i].toUpperCase()}” and “${letters[j].toUpperCase()}”`, name);
+          if (letters[i] !== key[key.length - 1]) add(`ending with “${key[key.length - 1].toUpperCase()}” that also contains “${letters[i].toUpperCase()}”`, name);
+        }
+      }
+      const questions = [];
+      for (const [condition, names] of groups) {
+        if (names.length < 5) continue;
+        questions.push({
+          id: `football:olympic-medallists:${condition}`,
+          subject: "Olympic football medallist",
+          category: "Sports",
+          aliases,
+          list: names,
+          prompt: `Name an Olympic football medallist (1896–2016) with a surname ${condition.replace("that also contains", "and containing")}.`
+        });
+      }
+      const unique = [...new Map(questions.map(q => [q.id, q])).values()];
+      return unique;
+    }
+    function extraSportQuestions() {
+      const familyFirst = new Set(["CHN", "KOR", "PRK", "TPE"]);
+      const surname = {};
+      BANKS.athletes.split("\n").forEach(line => {
+        const [name, noc] = line.split("|");
+        const parts = name.split(" ");
+        surname[name] = lettersOnly(familyFirst.has(noc) ? parts[0] : parts[parts.length - 1]);
+      });
+      return extraLetterQuestions(sportSubjects(), "sport", "Sports", 5000, () => name => surname[name] || lettersOnly(name));
+    }
+
     const BANK_BUILDERS = {
       "Geography": () => { // every city question is kept
         const bank = [];
         for (const s of citySubjects()) {
           for (const [condition, list] of s.found) bank.push({ id: `city:${s.subject}:${condition}`, subject: s.subject, list, ...s.make(condition) });
         }
-        return bank.concat(cityFacts(), countryFacts());
+        return bank.concat(cityFacts(), countryFacts(), extraCityQuestions());
       },
       "Science": () => fillBank(wordSubjects("sci", "Science", BANKS.science)),
       "General": () => fillBank(wordSubjects("life", "General", BANKS.life)),
-      "Sports": () => fillBank(sportSubjects()).concat(olympicFacts()),
+      "Sports": () => fillBank(sportSubjects()).concat(olympicFacts(), extraSportQuestions(), footballQuestions()),
       "Pop Culture": () => filmFacts()
     };
     const bankCache = {};
