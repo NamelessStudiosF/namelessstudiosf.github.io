@@ -1,6 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Nameless Studio</title>
 <script>(function(){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,s=null;try{s=localStorage.getItem("ns-motion")}catch(e){}if(s==="on")r=false;else if(s==="off")r=true;window.NS_REDUCE=r;if(r)document.documentElement.classList.add("reduce")})();</script>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:title" content="Nameless Studio">
+<meta property="og:description" content="Independent games and digital studio. Play Summit Ascent, Picket Ship and Target Rush in your browser.">
+<meta property="og:image" content="https://namelessstudiosf.github.io/logo-og.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Nameless Studio is an independent games and digital studio. Play Summit Ascent, Picket Ship and Target Rush in your browser and read our devlog.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -255,12 +261,36 @@ html.reduce .log details[open] .post{animation:none}
 html{overflow-x:clip}
 html.reduce .card{animation:none!important;translate:none}
 
+
+/* ===== Logo ===== */
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.logo-mark{height:2.2rem;width:auto;display:block;filter:drop-shadow(0 0 6px rgba(255,70,80,.45)) drop-shadow(0 0 8px rgba(60,140,255,.4));transition:transform .5s cubic-bezier(.2,.8,.2,1),filter .3s;animation:logopulse 4.5s ease-in-out infinite alternate}
+.logo:hover .logo-mark{transform:rotate(-10deg) scale(1.15)}
+.logo-h1{margin:0;font-size:inherit;line-height:0;letter-spacing:0;text-transform:none}
+.lockup{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(.8rem,3vw,2.2rem)}
+.emblem-wrap{display:block;flex:none;width:clamp(150px,26vw,290px);transform:perspective(900px) rotateX(var(--lx,0deg)) rotateY(var(--ly,0deg));transition:transform .25s ease-out;position:relative}
+.word-wrap{display:block;flex:1 1 320px;max-width:700px;position:relative;min-width:0}
+.emblem,.wordmark{display:block;width:100%;height:auto}
+.emblem{animation:emblemin 1.2s cubic-bezier(.2,.8,.2,1) backwards,logofloat 7s ease-in-out infinite,logopulse 4.5s ease-in-out infinite alternate;animation-delay:0s,1.2s,0s}
+.wordmark{animation:rise 1.1s cubic-bezier(.2,.8,.2,1) .25s backwards,logopulse 4.5s ease-in-out infinite alternate}
+@keyframes emblemin{from{transform:scale(.72) rotate(-10deg)}}
+@keyframes logofloat{0%,100%{translate:0 -4px}50%{translate:0 -14px}}
+@keyframes logopulse{from{filter:drop-shadow(0 0 5px rgba(255,70,80,.25)) drop-shadow(0 0 7px rgba(60,140,255,.22))}to{filter:drop-shadow(0 0 20px rgba(255,70,80,.6)) drop-shadow(0 0 26px rgba(60,140,255,.55))}}
+.emblem-wrap::after,.word-wrap::after{content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.85) 50%,transparent 58%) 220% 0/260% 100% no-repeat;animation:logoshine 6s linear infinite;
+  -webkit-mask-repeat:no-repeat;-webkit-mask-position:center;-webkit-mask-size:contain;mask-repeat:no-repeat;mask-position:center;mask-size:contain}
+.emblem-wrap::after{-webkit-mask-image:url(logo-emblem.png);mask-image:url(logo-emblem.png)}
+.word-wrap::after{-webkit-mask-image:url(logo-wordmark.png);mask-image:url(logo-wordmark.png);animation-delay:.6s}
+@keyframes logoshine{0%{background-position:220% 0}45%,100%{background-position:-120% 0}}
+.word-wrap:hover .wordmark{filter:drop-shadow(0 0 24px rgba(255,70,80,.7))}
+@media (max-width:640px){.emblem-wrap{width:min(62vw,240px)}}
+html.reduce .emblem,html.reduce .wordmark,html.reduce .logo-mark,html.reduce .emblem-wrap::after,html.reduce .word-wrap::after{animation:none!important}
+html.reduce .emblem-wrap{transition:none;transform:none!important}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
 <header class="top">
   <div class="wrap">
-    <a class="logo" href="#top" aria-label="Nameless Studio, back to top"><i></i>Nameless Studio</a>
+    <a class="logo" href="#top" aria-label="Nameless Studio, back to top"><img class="logo-mark" src="logo-emblem.png" alt="" width="40" height="35">Nameless Studio</a>
     <nav aria-label="Main">
       <a href="#projects">Projects</a>
       <a class="hide-sm" href="#devlog">Devlog</a>
@@ -275,8 +305,7 @@ html.reduce .card{animation:none!important;translate:none}
 <main class="wrap" id="top">
   <div class="hero">
     <div class="mono"><span>Games</span><span>Digital work</span><span>Devlogs</span></div>
-    <h1>Nameless</h1>
-    <div class="redact" aria-label="Studio"><div class="bar" aria-hidden="true"></div><span>Studio</span></div>
+    <h1 class="logo-h1"><span class="sr-only">Nameless Studio</span><span class="lockup" aria-hidden="true"><span class="emblem-wrap" id="emblem"><img class="emblem" src="logo-emblem.png" alt="" width="425" height="373"></span><span class="word-wrap"><img class="wordmark" src="logo-wordmark.png" alt="" width="628" height="161"></span></span></h1>
     <p class="lede">An independent studio making games and digital projects. This is where the finished work lives, along with notes on how it gets built.</p>
     <div class="cta">
       <a class="btn" href="#projects">See the projects</a>
@@ -799,7 +828,7 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   size(); kick();
 
   /* wordmark letters, ticker and card tilt */
-  var h1 = document.querySelector(".hero h1");
+  var h1 = document.querySelector(".hero h1:not(.logo-h1)");
   if(h1 && !h1.querySelector(".ch")){
     var txt = h1.textContent; h1.setAttribute("aria-label",txt); h1.textContent = "";
     txt.split("").forEach(function(ch,i){ var s = document.createElement("span"); s.className = "ch"; s.setAttribute("aria-hidden","true"); s.style.setProperty("--i",i); s.textContent = ch; h1.append(s); });
@@ -1078,6 +1107,17 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   new IntersectionObserver(function(es){ vis = es[0].isIntersecting; kick(); },{rootMargin:"200px"}).observe(grid);
   document.addEventListener("visibilitychange", kick);
   size(); draw(performance.now()); kick();
+})();
+</script>
+<script>
+(function(){
+  var em = document.getElementById("emblem"); if(!em || window.NS_REDUCE || !matchMedia("(hover:hover) and (pointer:fine)").matches) return;
+  var hero = document.querySelector(".hero");
+  hero.addEventListener("pointermove", function(e){
+    var r = em.getBoundingClientRect(), x = (e.clientX-(r.left+r.width/2))/Math.max(r.width,300), y = (e.clientY-(r.top+r.height/2))/Math.max(r.height,300);
+    em.style.setProperty("--ly",(Math.max(-1,Math.min(1,x))*16).toFixed(1)+"deg"); em.style.setProperty("--lx",(Math.max(-1,Math.min(1,y))*-12).toFixed(1)+"deg");
+  });
+  hero.addEventListener("pointerleave", function(){ em.style.setProperty("--lx","0deg"); em.style.setProperty("--ly","0deg"); });
 })();
 </script>
 <script>
