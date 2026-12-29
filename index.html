@@ -260,6 +260,16 @@ html.reduce .ticker span,html.reduce .ticker span:nth-child(3n+1){animation:none
 @media (max-width:900px){.fire-fx{left:-14px;right:-14px;width:calc(100% + 28px)}}
 html{overflow-x:clip}
 html.reduce .card{animation:none!important;translate:none}
+
+/* ===== Burn marks ===== */
+.burn-fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;display:block}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
+  box-shadow:inset 0 -50px 46px -36px rgba(255,100,25,.55),inset 16px 0 30px -24px rgba(255,100,25,.32),inset -16px 0 30px -24px rgba(255,100,25,.32);
+  animation:heatflick 2.3s linear infinite}
+.card:nth-child(2)::before{animation-delay:-.8s}.card:nth-child(3)::before{animation-delay:-1.5s}
+@keyframes heatflick{0%{opacity:.95}9%{opacity:.62}21%{opacity:1}34%{opacity:.7}47%{opacity:.92}58%{opacity:.58}71%{opacity:1}84%{opacity:.75}100%{opacity:.95}}
+html.reduce .card::before{animation:none;opacity:.8}
+html.reduce .burn-fx{display:none}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -1032,12 +1042,12 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   "float d=length(vec2(sx,sy));"+
   "float h=clamp(1.-d,0.,1.);"+
   "if(q.y<=0.)h*=mix(1.,.5,smoothstep(.0,1.,v));"+
-  "h*=.92+.12*sin(uT*11.+float(i)*2.3)+.05*sin(uT*23.+float(i));"+
+  "h*=.9+.14*sin(uT*13.+float(i)*2.3)+.06*sin(uT*29.+float(i));"+
   "heat=max(heat,h);}"+
-  "float sway=(fbm(P*.016+vec2(0.,uT*.55))-.5)*46.;"+
+  "float sway=(fbm(P*.016+vec2(0.,uT*.8))-.5)*50.;"+
   "vec2 Q=vec2(P.x+sway,P.y);"+
-  "float n=fbm(vec2(Q.x*.034,Q.y*.017+uT*1.25));"+
-  "float n2=fbm(vec2(Q.x*.07+9.,Q.y*.034+uT*2.1));"+
+  "float n=fbm(vec2(Q.x*.034,Q.y*.017+uT*1.7));"+
+  "float n2=fbm(vec2(Q.x*.07+9.,Q.y*.034+uT*2.8));"+
   "float f=heat*1.2+(n-.5)*1.15+(n2-.5)*.45-.2;"+
   "float I=smoothstep(.04,.85,f);"+
   "vec3 c1=vec3(.42,.03,.0),c2=vec3(1.,.26,.02),c3=vec3(1.,.68,.1),c4=vec3(1.,.96,.72);"+
@@ -1087,6 +1097,105 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   new IntersectionObserver(function(es){ vis = es[0].isIntersecting; kick(); },{rootMargin:"200px"}).observe(grid);
   document.addEventListener("visibilitychange", kick);
   size(); draw(performance.now()); kick();
+})();
+</script>
+<script>
+/* Burn marks: soot and glowing embers on the cards' scorched edges, plus scorch marks left where you hover or click. */
+(function(){
+  var grid = document.getElementById("grid"); if(!grid) return;
+  var reduce = !!window.NS_REDUCE;
+  var cv = document.createElement("canvas"); cv.className = "burn-fx"; cv.setAttribute("aria-hidden","true"); grid.append(cv);
+  var ctx = cv.getContext("2d"); if(!ctx) return;
+  var D = 1, W = 1, H = 1, vis = true, raf = 0, marks = new WeakMap(), soot = new WeakMap(), nowT = 0;
+  function sprite(stops){
+    var c = document.createElement("canvas"); c.width = c.height = 64; var g = c.getContext("2d"), rg = g.createRadialGradient(32,32,0,32,32,32);
+    stops.forEach(function(s){ rg.addColorStop(s[0],s[1]); }); g.fillStyle = rg; g.fillRect(0,0,64,64); return c;
+  }
+  var SOOT = sprite([[0,"rgba(12,7,5,1)"],[.55,"rgba(12,7,5,.55)"],[1,"rgba(12,7,5,0)"]]);
+  var EMBER = sprite([[0,"rgba(255,150,40,1)"],[.4,"rgba(255,90,10,.55)"],[1,"rgba(255,60,0,0)"]]);
+  var HOT = sprite([[0,"rgba(255,245,200,1)"],[.45,"rgba(255,190,70,.6)"],[1,"rgba(255,120,20,0)"]]);
+  var SMOKE = sprite([[0,"rgba(110,104,100,.5)"],[1,"rgba(110,104,100,0)"]]);
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function size(){
+    var r = cv.getBoundingClientRect(); if(r.width < 2) return;
+    D = Math.min(window.devicePixelRatio||1,1.5); W = r.width; H = r.height;
+    var w = Math.round(W*D), h = Math.round(H*D); if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
+  }
+  function sootFor(el,w,h){
+    var s = soot.get(el); if(s && s.w === Math.round(w) && s.h === Math.round(h)) return s;
+    s = {w:Math.round(w),h:Math.round(h),blobs:[],embers:[]}; var i;
+    for(i=0;i<46;i++){ var e = Math.pow(Math.random(),2.2); s.blobs.push({x:rnd(-.02,1.02)*w,y:h-e*86+rnd(-4,8),r:rnd(16,44),a:rnd(.12,.3)}); }
+    for(i=0;i<22;i++){ var side = Math.random()<.5; s.blobs.push({x:side?rnd(-4,10):w-rnd(-4,10),y:h-Math.pow(Math.random(),1.5)*h*.55,r:rnd(14,34),a:rnd(.1,.25)}); }
+    for(i=0;i<30;i++){
+      var sd = Math.random(), bx, by;
+      if(sd < .6){ bx = rnd(6,w-6); by = h-rnd(1,34); } else { bx = sd < .8 ? rnd(1,8) : w-rnd(1,8); by = h-rnd(4,h*.4); }
+      s.embers.push({x:bx,y:by,r:rnd(2.5,6.5),ph:rnd(0,6.28),sp:rnd(.9,2.6)});
+    }
+    soot.set(el,s); return s;
+  }
+  function addMark(el,x,y,big){
+    var arr = marks.get(el); if(!arr){ arr = []; marks.set(el,arr); }
+    var m = {x:x,y:y,r:big ? rnd(34,52) : rnd(11,20),t0:nowT,big:big,ph:rnd(0,6.28),b:[]};
+    for(var i=0;i<5;i++) m.b.push({dx:rnd(-.5,.5),dy:rnd(-.5,.5),s:rnd(.45,.8)});
+    arr.push(m); if(arr.length > 70) arr.shift();
+    kick();
+  }
+  function drawMark(m,ox,oy,now){
+    var age = now-m.t0, LIFE = m.big ? 26 : 16, fade = 1-Math.max(0,(age-LIFE*.55)/(LIFE*.45));
+    if(fade <= 0) return false;
+    var R = m.r*(.7+.3*Math.min(1,age/.4)), x = ox+m.x, y = oy+m.y, k;
+    ctx.globalAlpha = .48*fade;
+    for(k=0;k<m.b.length;k++){ var b = m.b[k], rr = R*b.s*1.7; ctx.drawImage(SOOT,x+b.dx*R-rr,y+b.dy*R-rr,rr*2,rr*2); }
+    var hot = Math.exp(-age/(m.big ? 4.2 : 2.6)), flick = .75+.25*Math.sin(now*9+m.ph)*Math.sin(now*5.3+m.ph*2);
+    var glow = (hot*.95+.16*fade*Math.abs(Math.sin(now*2.2+m.ph)))*flick;
+    ctx.globalAlpha = Math.min(1,glow)*fade; var er = R*(1.15+.35*hot); ctx.drawImage(EMBER,x-er,y-er,er*2,er*2);
+    if(age < 2.2){ ctx.globalAlpha = Math.min(1,hot*1.1)*flick; var hr = R*.75; ctx.drawImage(HOT,x-hr,y-hr,hr*2,hr*2); }
+    for(k=0;k<5;k++){
+      var sa = age-k*.28; if(sa <= 0 || sa > 2.6) continue;
+      var sp = sa/2.6, sr = R*(.5+sp*1.3), sx = x+Math.sin(k*2.1+m.ph+sa*1.3)*R*.5*(.5+sp), sy = y-sa*(m.big?30:20)-R*.2;
+      ctx.globalAlpha = (1-sp)*.55; ctx.drawImage(SMOKE,sx-sr,sy-sr,sr*2,sr*2);
+    }
+    return true;
+  }
+  function draw(now){
+    nowT = now; ctx.setTransform(D,0,0,D,0,0); ctx.clearRect(0,0,W,H);
+    var gr = cv.getBoundingClientRect();
+    grid.querySelectorAll(".card").forEach(function(el){
+      var r = el.getBoundingClientRect(); if(r.width < 2) return;
+      var ox = r.left-gr.left, oy = r.top-gr.top, w = r.width, h = r.height, s = sootFor(el,w,h), i;
+      ctx.save(); ctx.beginPath(); ctx.rect(ox,oy,w,h); ctx.clip();
+      ctx.globalAlpha = 1; var sg = ctx.createLinearGradient(0,oy+h-30,0,oy+h); sg.addColorStop(0,"rgba(10,6,4,0)"); sg.addColorStop(1,"rgba(10,6,4,.55)");
+      ctx.fillStyle = sg; ctx.fillRect(ox,oy+h-30,w,30);
+      for(i=0;i<s.blobs.length;i++){ var b = s.blobs[i]; ctx.globalAlpha = b.a; ctx.drawImage(SOOT,ox+b.x-b.r,oy+b.y-b.r,b.r*2,b.r*2); }
+      for(i=0;i<s.embers.length;i++){
+        var e = s.embers[i], br = reduce ? .5 : Math.pow(Math.max(0,Math.sin(now*e.sp+e.ph)),2.5);
+        if(br < .04) continue; var er = e.r*(1+br*.8);
+        ctx.globalAlpha = Math.min(1,br*.95); ctx.drawImage(EMBER,ox+e.x-er*2,oy+e.y-er*2,er*4,er*4);
+        ctx.globalAlpha = Math.min(1,br); ctx.drawImage(HOT,ox+e.x-er*.8,oy+e.y-er*.8,er*1.6,er*1.6);
+      }
+      var arr = marks.get(el);
+      if(arr){ for(i=arr.length-1;i>=0;i--) if(!drawMark(arr[i],ox,oy,now)) arr.splice(i,1); }
+      ctx.restore();
+    });
+    ctx.globalAlpha = 1;
+  }
+  function busy(){ return false; }
+  function loop(ts){ raf = 0; if(!vis || document.hidden) return; draw(ts/1000); raf = requestAnimationFrame(loop); }
+  function kick(){ if(!raf && vis && !document.hidden && !reduce) raf = requestAnimationFrame(loop); }
+  new ResizeObserver(function(){ size(); draw(performance.now()/1000); }).observe(grid);
+  new IntersectionObserver(function(es){ vis = es[0].isIntersecting; kick(); },{rootMargin:"100px"}).observe(grid);
+  document.addEventListener("visibilitychange", kick);
+  var last = {x:-999,y:-999,el:null};
+  function local(e){ var c = e.target.closest && e.target.closest(".card"); if(!c) return null; var r = c.getBoundingClientRect(); return {el:c,x:e.clientX-r.left,y:e.clientY-r.top}; }
+  grid.addEventListener("pointermove",function(e){
+    if(reduce || e.pointerType !== "mouse") return; var p = local(e); if(!p) return;
+    if(p.el !== last.el || Math.hypot(p.x-last.x,p.y-last.y) > 30){ last = p; nowT = performance.now()/1000; addMark(p.el,p.x,p.y,false); }
+  });
+  grid.addEventListener("pointerdown",function(e){
+    if(reduce) return; var p = local(e); if(!p) return; nowT = performance.now()/1000; addMark(p.el,p.x,p.y,true);
+  });
+  grid.addEventListener("pointerleave",function(){ last = {x:-999,y:-999,el:null}; });
+  size(); draw(performance.now()/1000); kick();
 })();
 </script>
 <script>
