@@ -232,6 +232,19 @@ html.theme-anim *{transition:background-color .55s,color .55s,border-color .55s!
   .log details[open] .post{animation:none}
 }
 @media (hover:none){.btn,.theme{transform:none!important}}
+
+/* ===== Frost ticker ===== */
+:root{--frost:#4a86c5;--frost-hi:#7fb6ee}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--frost:#9ccaf5;--frost-hi:#e6f4ff}}
+:root[data-theme="dark"]{--frost:#9ccaf5;--frost-hi:#e6f4ff}
+.ticker{position:relative}
+.ticker-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;display:block}
+.ticker span{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--frost-hi) 40%,transparent));animation:frostglow 4.5s ease-in-out infinite alternate}
+.ticker span:nth-child(3n+1){background:linear-gradient(100deg,var(--fg) 0%,var(--fg) 38%,var(--frost-hi) 50%,var(--fg) 62%,var(--fg) 100%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:frostshine 6s linear infinite,frostglow 4.5s ease-in-out infinite alternate}
+.ticker span:nth-child(3n+3){-webkit-text-stroke-color:color-mix(in srgb,var(--fg) 55%,var(--frost-hi))}
+@keyframes frostshine{from{background-position:0% 0}to{background-position:100% 0}}
+@keyframes frostglow{from{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--frost-hi) 20%,transparent))}to{filter:drop-shadow(0 0 12px color-mix(in srgb,var(--frost-hi) 75%,transparent))}}
+@media (prefers-reduced-motion:reduce){.ticker span,.ticker span:nth-child(3n+1){animation:none!important}}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -892,6 +905,92 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
     document.addEventListener("pointerup", function(){ ring.classList.remove("press"); });
     root.addEventListener("mouseleave", function(){ root.classList.remove("cur-on"); });
   }
+})();
+</script>
+<script>
+/* Frost on the title strip: ice crystals grow and melt in a loop, with drifting flakes, twinkles and a glint sweep. */
+(function(){
+  var tk = document.querySelector(".ticker"); if(!tk) return;
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var cv = document.createElement("canvas"); cv.className = "ticker-fx"; cv.setAttribute("aria-hidden","true"); tk.append(cv);
+  var ctx = cv.getContext("2d"); if(!ctx) return;
+  var CYC = 12, W = 1, H = 1, D = 1, crystals = [], flakes = [], vis = true, raf = 0;
+  var col = {hi:[230,244,255], lo:[156,202,245], light:false}, colAt = -1e9;
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function hex(s){ s = s.trim(); if(s[0] !== "#") return null; if(s.length === 4) s = "#"+s[1]+s[1]+s[2]+s[2]+s[3]+s[3]; return [parseInt(s.substr(1,2),16),parseInt(s.substr(3,2),16),parseInt(s.substr(5,2),16)]; }
+  function colors(now){
+    if(now-colAt < 500) return; colAt = now;
+    var cs = getComputedStyle(document.documentElement), hi = hex(cs.getPropertyValue("--frost-hi")), lo = hex(cs.getPropertyValue("--frost")), bg = hex(cs.getPropertyValue("--bg"));
+    if(hi) col.hi = hi; if(lo) col.lo = lo; if(bg) col.light = (bg[0]*.3+bg[1]*.59+bg[2]*.11) > 140;
+  }
+  function rgba(c,a){ return "rgba("+c[0]+","+c[1]+","+c[2]+","+a.toFixed(3)+")"; }
+  function build(){
+    crystals = []; var step = Math.max(54,Math.min(84,W/D/22));
+    for(var side=0; side<2; side++){
+      for(var x=rnd(0,step); x<W/D; x+=step*rnd(.6,1.4)){
+        crystals.push({x:x, top:side===0, len:rnd(.18,.4)*H/D, tilt:rnd(-.4,.4), off:rnd(0,CYC), sd:Math.random()});
+      }
+    }
+    flakes = [];
+    for(var i=0;i<Math.round(W/D/22);i++) flakes.push({x:rnd(0,W/D),y:rnd(0,H/D),v:rnd(4,14),r:rnd(.6,2),p:rnd(0,6),tw:rnd(1,3)});
+  }
+  function size(){
+    var r = tk.getBoundingClientRect(); if(r.width < 2) return;
+    D = Math.min(window.devicePixelRatio||1,2); W = Math.round(r.width*D); H = Math.round(r.height*D);
+    if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    build();
+  }
+  function ease(x){ return x<.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2; }
+  function branch(x,y,a,len,d){
+    var x2 = x+Math.cos(a)*len, y2 = y+Math.sin(a)*len; ctx.moveTo(x,y); ctx.lineTo(x2,y2);
+    if(d > 0) for(var i=0;i<2;i++){
+      var f = .45+i*.3, bx = x+(x2-x)*f, by = y+(y2-y)*f, bl = len*(.5-i*.12);
+      branch(bx,by,a+.9,bl,d-1); branch(bx,by,a-.9,bl,d-1);
+    }
+  }
+  function draw(now){
+    colors(now);
+    var t = reduce ? 3.2 : now/1000, h = H/D;
+    ctx.setTransform(D,0,0,D,0,0); ctx.clearRect(0,0,W/D,h);
+    var breathe = .6+.4*Math.sin(t*.8);
+    [0,1].forEach(function(top){
+      var g = top ? ctx.createLinearGradient(0,0,0,h*.32) : ctx.createLinearGradient(0,h,0,h*.68);
+      g.addColorStop(0,rgba(col.hi,(col.light?.30:.26)*breathe)); g.addColorStop(1,rgba(col.hi,0));
+      ctx.fillStyle = g; ctx.fillRect(0,top ? 0 : h*.68,W/D,h*.32);
+    });
+    ctx.lineCap = "round";
+    crystals.forEach(function(c){
+      var ph = ((t*(reduce?0:1)+c.off)%CYC)/CYC; if(reduce) ph = .45;
+      var gr = ph < .45 ? ease(ph/.45) : 1, melt = ph < .7 ? 0 : (ph-.7)/.3;
+      var al = (1-melt)*(.3+.4*(1-c.sd*.5)); if(al < .02) return;
+      var L = c.len*(gr*(1-.25*melt)), a = (c.top ? Math.PI/2 : -Math.PI/2)+c.tilt, y0 = c.top ? 0 : h;
+      ctx.beginPath(); branch(c.x,y0,a,L,2);
+      ctx.strokeStyle = rgba(col.hi,al*.28); ctx.lineWidth = 3.2; ctx.stroke();
+      ctx.strokeStyle = rgba(col.light ? col.lo : col.hi,al); ctx.lineWidth = 1; ctx.stroke();
+    });
+    ctx.globalCompositeOperation = col.light ? "source-over" : "lighter";
+    flakes.forEach(function(f){
+      var y = ((f.y+t*f.v*(reduce?0:1))%h+h)%h, x = (f.x+Math.sin(t*.6+f.p)*8*(reduce?0:1)+(W/D))%(W/D);
+      var tw = .35+.65*Math.abs(Math.sin(t*f.tw+f.p)), r = f.r*(.7+tw*.6);
+      ctx.fillStyle = rgba(col.light ? col.lo : col.hi,.55*tw); ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
+      if(f.r > 1.4){
+        ctx.strokeStyle = rgba(col.light ? col.lo : col.hi,.7*tw); ctx.lineWidth = .8; var s = r*3.2;
+        ctx.beginPath(); ctx.moveTo(x-s,y); ctx.lineTo(x+s,y); ctx.moveTo(x,y-s); ctx.lineTo(x,y+s); ctx.stroke();
+      }
+    });
+    var sw = reduce ? .35 : ((t%7)/7), cx = -.2*W/D+sw*1.4*W/D, bw = Math.max(90,W/D*.12);
+    var sg = ctx.createLinearGradient(cx-bw,0,cx+bw,0);
+    sg.addColorStop(0,rgba(col.hi,0)); sg.addColorStop(.5,rgba(col.hi,col.light?.22:.20)); sg.addColorStop(1,rgba(col.hi,0));
+    ctx.save(); ctx.transform(1,0,-.35,1,h*.17,0); ctx.fillStyle = sg; ctx.fillRect(cx-bw,0,bw*2,h); ctx.restore();
+    ctx.globalCompositeOperation = "source-over";
+  }
+  function loop(now){ raf = 0; if(!vis || document.hidden) return; draw(now); raf = requestAnimationFrame(loop); }
+  function kick(){ if(reduce){ draw(performance.now()); return; } if(!raf && vis && !document.hidden) raf = requestAnimationFrame(loop); }
+  new ResizeObserver(function(){ size(); draw(performance.now()); }).observe(tk);
+  new IntersectionObserver(function(es){ vis = es[0].isIntersecting; kick(); }).observe(tk);
+  document.addEventListener("visibilitychange", kick);
+  var tb = document.getElementById("theme"); if(tb) tb.addEventListener("click", function(){ setTimeout(function(){ colAt = -1e9; if(reduce) draw(performance.now()); },40); });
+  size(); kick();
 })();
 </script>
 </body></html>
