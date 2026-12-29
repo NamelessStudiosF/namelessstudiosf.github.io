@@ -234,14 +234,8 @@ html.reduce .log details[open] .post{animation:none}
 :root{--frost:#4a86c5;--frost-hi:#7fb6ee}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--frost:#9ccaf5;--frost-hi:#e6f4ff}}
 :root[data-theme="dark"]{--frost:#9ccaf5;--frost-hi:#e6f4ff}
-.ticker{position:relative}
+.ticker{position:relative;padding-block:1.7rem}
 .ticker-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;display:block}
-.ticker span{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--frost-hi) 40%,transparent));animation:frostglow 4.5s ease-in-out infinite alternate}
-.ticker span:nth-child(3n+1){background:linear-gradient(100deg,var(--fg) 0%,var(--fg) 38%,var(--frost-hi) 50%,var(--fg) 62%,var(--fg) 100%) 0 0/260% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;animation:frostshine 6s linear infinite,frostglow 4.5s ease-in-out infinite alternate}
-.ticker span:nth-child(3n+3){-webkit-text-stroke-color:color-mix(in srgb,var(--fg) 55%,var(--frost-hi))}
-@keyframes frostshine{from{background-position:0% 0}to{background-position:100% 0}}
-@keyframes frostglow{from{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--frost-hi) 20%,transparent))}to{filter:drop-shadow(0 0 12px color-mix(in srgb,var(--frost-hi) 75%,transparent))}}
-html.reduce .ticker span,html.reduce .ticker span:nth-child(3n+1){animation:none!important}
 
 /* ===== Floating fire cards ===== */
 #grid{position:relative;isolation:isolate}
@@ -261,15 +255,6 @@ html.reduce .ticker span,html.reduce .ticker span:nth-child(3n+1){animation:none
 html{overflow-x:clip}
 html.reduce .card{animation:none!important;translate:none}
 
-/* ===== Burn marks ===== */
-.burn-fx{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;display:block}
-.card::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:1;
-  box-shadow:inset 0 -50px 46px -36px rgba(255,100,25,.55),inset 16px 0 30px -24px rgba(255,100,25,.32),inset -16px 0 30px -24px rgba(255,100,25,.32);
-  animation:heatflick 2.3s linear infinite}
-.card:nth-child(2)::before{animation-delay:-.8s}.card:nth-child(3)::before{animation-delay:-1.5s}
-@keyframes heatflick{0%{opacity:.95}9%{opacity:.62}21%{opacity:1}34%{opacity:.7}47%{opacity:.92}58%{opacity:.58}71%{opacity:1}84%{opacity:.75}100%{opacity:.95}}
-html.reduce .card::before{animation:none;opacity:.8}
-html.reduce .burn-fx{display:none}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -934,13 +919,13 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
 })();
 </script>
 <script>
-/* Frost on the title strip: ice crystals grow and melt in a loop, with drifting flakes, twinkles and a glint sweep. */
+/* Crystal spikes along the top and bottom border of the title strip: faceted ice shards that breathe, with a glint and a thaw-and-regrow wave. */
 (function(){
   var tk = document.querySelector(".ticker"); if(!tk) return;
   var reduce = !!window.NS_REDUCE;
   var cv = document.createElement("canvas"); cv.className = "ticker-fx"; cv.setAttribute("aria-hidden","true"); tk.append(cv);
   var ctx = cv.getContext("2d"); if(!ctx) return;
-  var CYC = 12, W = 1, H = 1, D = 1, crystals = [], flakes = [], vis = true, raf = 0;
+  var W = 1, H = 1, D = 1, spikes = [], vis = true, raf = 0, t0 = 0;
   var col = {hi:[230,244,255], lo:[156,202,245], light:false}, colAt = -1e9;
   function rnd(a,b){ return a+Math.random()*(b-a); }
   function hex(s){ s = s.trim(); if(s[0] !== "#") return null; if(s.length === 4) s = "#"+s[1]+s[1]+s[2]+s[2]+s[3]+s[3]; return [parseInt(s.substr(1,2),16),parseInt(s.substr(3,2),16),parseInt(s.substr(5,2),16)]; }
@@ -949,16 +934,19 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
     var cs = getComputedStyle(document.documentElement), hi = hex(cs.getPropertyValue("--frost-hi")), lo = hex(cs.getPropertyValue("--frost")), bg = hex(cs.getPropertyValue("--bg"));
     if(hi) col.hi = hi; if(lo) col.lo = lo; if(bg) col.light = (bg[0]*.3+bg[1]*.59+bg[2]*.11) > 140;
   }
-  function rgba(c,a){ return "rgba("+c[0]+","+c[1]+","+c[2]+","+a.toFixed(3)+")"; }
+  function rgba(c,a){ return "rgba("+c[0]+","+c[1]+","+c[2]+","+Math.max(0,Math.min(1,a)).toFixed(3)+")"; }
   function build(){
-    crystals = []; var step = Math.max(54,Math.min(84,W/D/22));
+    spikes = []; var w = W/D;
     for(var side=0; side<2; side++){
-      for(var x=rnd(0,step); x<W/D; x+=step*rnd(.6,1.4)){
-        crystals.push({x:x, top:side===0, len:rnd(.18,.4)*H/D, tilt:rnd(-.4,.4), off:rnd(0,CYC), sd:Math.random()});
+      for(var x=rnd(0,10); x<w; x+=rnd(15,32)){
+        var big = Math.random() < .22, len = big ? rnd(26,40) : rnd(9,22), wd = Math.max(5,Math.min(15,len*rnd(.28,.42))), lean = rnd(-.28,.28)*len, ph = rnd(0,6.28);
+        spikes.push({x:x,top:side===0,len:len,w:wd,lean:lean,ph:ph});
+        if(len > 16){
+          spikes.push({x:x-wd*.7,top:side===0,len:len*rnd(.42,.58),w:wd*.55,lean:lean-rnd(2,6),ph:ph+1});
+          spikes.push({x:x+wd*.7,top:side===0,len:len*rnd(.35,.5),w:wd*.5,lean:lean+rnd(2,6),ph:ph+2});
+        }
       }
     }
-    flakes = [];
-    for(var i=0;i<Math.round(W/D/22);i++) flakes.push({x:rnd(0,W/D),y:rnd(0,H/D),v:rnd(4,14),r:rnd(.6,2),p:rnd(0,6),tw:rnd(1,3)});
   }
   function size(){
     var r = tk.getBoundingClientRect(); if(r.width < 2) return;
@@ -966,49 +954,42 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
     if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
     build();
   }
-  function ease(x){ return x<.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2; }
-  function branch(x,y,a,len,d){
-    var x2 = x+Math.cos(a)*len, y2 = y+Math.sin(a)*len; ctx.moveTo(x,y); ctx.lineTo(x2,y2);
-    if(d > 0) for(var i=0;i<2;i++){
-      var f = .45+i*.3, bx = x+(x2-x)*f, by = y+(y2-y)*f, bl = len*(.5-i*.12);
-      branch(bx,by,a+.9,bl,d-1); branch(bx,by,a-.9,bl,d-1);
+  function ease(x){ x = Math.max(0,Math.min(1,x)); var c = 1.7; return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2); }
+  function spike(s,t,gx,wx,w,h,intro){
+    var grow = reduce ? 1 : ease((t-t0-intro*(s.x/w)-.05)/.9);
+    if(grow <= 0) return;
+    var thaw = reduce ? 0 : Math.exp(-Math.pow((s.x-wx)/80,2)), breath = reduce ? 1 : 1+.1*Math.sin(t*.8+s.ph);
+    var len = s.len*grow*breath*(1-.6*thaw); if(len < 1) return;
+    var dir = s.top ? 1 : -1, y0 = s.top ? 0 : h, hw = s.w/2;
+    var tx = s.x+s.lean*grow, ty = y0+dir*len;
+    var gl = reduce ? 0 : Math.exp(-Math.pow((s.x-gx)/55,2));
+    var hi = col.hi, lo = col.lo;
+    var g1 = ctx.createLinearGradient(s.x,y0,tx,ty); g1.addColorStop(0,rgba(hi,.10)); g1.addColorStop(1,rgba(hi,.88));
+    ctx.fillStyle = g1; ctx.beginPath(); ctx.moveTo(s.x-hw,y0); ctx.lineTo(s.x,y0); ctx.lineTo(tx,ty); ctx.closePath(); ctx.fill();
+    var g2 = ctx.createLinearGradient(s.x,y0,tx,ty); g2.addColorStop(0,rgba(lo,.08)); g2.addColorStop(1,rgba(lo,.62));
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(s.x,y0); ctx.lineTo(s.x+hw,y0); ctx.lineTo(tx,ty); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = rgba(col.light ? lo : hi,.8); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(s.x-hw,y0); ctx.lineTo(tx,ty); ctx.lineTo(s.x+hw,y0); ctx.moveTo(s.x,y0); ctx.lineTo(tx,ty); ctx.stroke();
+    if(gl > .05){
+      ctx.fillStyle = rgba(col.light ? lo : [255,255,255],gl*.75);
+      ctx.beginPath(); ctx.moveTo(s.x-hw,y0); ctx.lineTo(s.x,y0); ctx.lineTo(tx,ty); ctx.closePath(); ctx.fill();
+      if(gl > .5 && s.len > 18){
+        var q = 4+gl*5; ctx.strokeStyle = rgba(col.light ? lo : [255,255,255],gl); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(tx-q,ty); ctx.lineTo(tx+q,ty); ctx.moveTo(tx,ty-q); ctx.lineTo(tx,ty+q); ctx.stroke();
+      }
     }
   }
   function draw(now){
     colors(now);
-    var t = reduce ? 3.2 : now/1000, h = H/D;
-    ctx.setTransform(D,0,0,D,0,0); ctx.clearRect(0,0,W/D,h);
-    var breathe = .6+.4*Math.sin(t*.8);
+    var t = reduce ? 3 : now/1000; if(!t0) t0 = t;
+    var w = W/D, h = H/D;
+    ctx.setTransform(D,0,0,D,0,0); ctx.clearRect(0,0,w,h);
     [0,1].forEach(function(top){
-      var g = top ? ctx.createLinearGradient(0,0,0,h*.32) : ctx.createLinearGradient(0,h,0,h*.68);
-      g.addColorStop(0,rgba(col.hi,(col.light?.30:.26)*breathe)); g.addColorStop(1,rgba(col.hi,0));
-      ctx.fillStyle = g; ctx.fillRect(0,top ? 0 : h*.68,W/D,h*.32);
+      var y = top ? 0 : h, g = ctx.createLinearGradient(0,y,0,top ? 14 : h-14); g.addColorStop(0,rgba(col.hi,col.light?.30:.24)); g.addColorStop(1,rgba(col.hi,0));
+      ctx.fillStyle = g; ctx.fillRect(0,top ? 0 : h-14,w,14);
     });
-    ctx.lineCap = "round";
-    crystals.forEach(function(c){
-      var ph = ((t*(reduce?0:1)+c.off)%CYC)/CYC; if(reduce) ph = .45;
-      var gr = ph < .45 ? ease(ph/.45) : 1, melt = ph < .7 ? 0 : (ph-.7)/.3;
-      var al = (1-melt)*(.3+.4*(1-c.sd*.5)); if(al < .02) return;
-      var L = c.len*(gr*(1-.25*melt)), a = (c.top ? Math.PI/2 : -Math.PI/2)+c.tilt, y0 = c.top ? 0 : h;
-      ctx.beginPath(); branch(c.x,y0,a,L,2);
-      ctx.strokeStyle = rgba(col.hi,al*.28); ctx.lineWidth = 3.2; ctx.stroke();
-      ctx.strokeStyle = rgba(col.light ? col.lo : col.hi,al); ctx.lineWidth = 1; ctx.stroke();
-    });
-    ctx.globalCompositeOperation = col.light ? "source-over" : "lighter";
-    flakes.forEach(function(f){
-      var y = ((f.y+t*f.v*(reduce?0:1))%h+h)%h, x = (f.x+Math.sin(t*.6+f.p)*8*(reduce?0:1)+(W/D))%(W/D);
-      var tw = .35+.65*Math.abs(Math.sin(t*f.tw+f.p)), r = f.r*(.7+tw*.6);
-      ctx.fillStyle = rgba(col.light ? col.lo : col.hi,.55*tw); ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
-      if(f.r > 1.4){
-        ctx.strokeStyle = rgba(col.light ? col.lo : col.hi,.7*tw); ctx.lineWidth = .8; var s = r*3.2;
-        ctx.beginPath(); ctx.moveTo(x-s,y); ctx.lineTo(x+s,y); ctx.moveTo(x,y-s); ctx.lineTo(x,y+s); ctx.stroke();
-      }
-    });
-    var sw = reduce ? .35 : ((t%7)/7), cx = -.2*W/D+sw*1.4*W/D, bw = Math.max(90,W/D*.12);
-    var sg = ctx.createLinearGradient(cx-bw,0,cx+bw,0);
-    sg.addColorStop(0,rgba(col.hi,0)); sg.addColorStop(.5,rgba(col.hi,col.light?.22:.20)); sg.addColorStop(1,rgba(col.hi,0));
-    ctx.save(); ctx.transform(1,0,-.35,1,h*.17,0); ctx.fillStyle = sg; ctx.fillRect(cx-bw,0,bw*2,h); ctx.restore();
-    ctx.globalCompositeOperation = "source-over";
+    var gx = ((t*150)%(w+500))-250, wx = ((t*70)%(w+600))-300;
+    for(var i=0;i<spikes.length;i++) spike(spikes[i],t,gx,wx,w,h,1.3);
   }
   function loop(now){ raf = 0; if(!vis || document.hidden) return; draw(now); raf = requestAnimationFrame(loop); }
   function kick(){ if(reduce){ draw(performance.now()); return; } if(!raf && vis && !document.hidden) raf = requestAnimationFrame(loop); }
@@ -1097,105 +1078,6 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   new IntersectionObserver(function(es){ vis = es[0].isIntersecting; kick(); },{rootMargin:"200px"}).observe(grid);
   document.addEventListener("visibilitychange", kick);
   size(); draw(performance.now()); kick();
-})();
-</script>
-<script>
-/* Burn marks: soot and glowing embers on the cards' scorched edges, plus scorch marks left where you hover or click. */
-(function(){
-  var grid = document.getElementById("grid"); if(!grid) return;
-  var reduce = !!window.NS_REDUCE;
-  var cv = document.createElement("canvas"); cv.className = "burn-fx"; cv.setAttribute("aria-hidden","true"); grid.append(cv);
-  var ctx = cv.getContext("2d"); if(!ctx) return;
-  var D = 1, W = 1, H = 1, vis = true, raf = 0, marks = new WeakMap(), soot = new WeakMap(), nowT = 0;
-  function sprite(stops){
-    var c = document.createElement("canvas"); c.width = c.height = 64; var g = c.getContext("2d"), rg = g.createRadialGradient(32,32,0,32,32,32);
-    stops.forEach(function(s){ rg.addColorStop(s[0],s[1]); }); g.fillStyle = rg; g.fillRect(0,0,64,64); return c;
-  }
-  var SOOT = sprite([[0,"rgba(12,7,5,1)"],[.55,"rgba(12,7,5,.55)"],[1,"rgba(12,7,5,0)"]]);
-  var EMBER = sprite([[0,"rgba(255,150,40,1)"],[.4,"rgba(255,90,10,.55)"],[1,"rgba(255,60,0,0)"]]);
-  var HOT = sprite([[0,"rgba(255,245,200,1)"],[.45,"rgba(255,190,70,.6)"],[1,"rgba(255,120,20,0)"]]);
-  var SMOKE = sprite([[0,"rgba(110,104,100,.5)"],[1,"rgba(110,104,100,0)"]]);
-  function rnd(a,b){ return a+Math.random()*(b-a); }
-  function size(){
-    var r = cv.getBoundingClientRect(); if(r.width < 2) return;
-    D = Math.min(window.devicePixelRatio||1,1.5); W = r.width; H = r.height;
-    var w = Math.round(W*D), h = Math.round(H*D); if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
-  }
-  function sootFor(el,w,h){
-    var s = soot.get(el); if(s && s.w === Math.round(w) && s.h === Math.round(h)) return s;
-    s = {w:Math.round(w),h:Math.round(h),blobs:[],embers:[]}; var i;
-    for(i=0;i<46;i++){ var e = Math.pow(Math.random(),2.2); s.blobs.push({x:rnd(-.02,1.02)*w,y:h-e*86+rnd(-4,8),r:rnd(16,44),a:rnd(.12,.3)}); }
-    for(i=0;i<22;i++){ var side = Math.random()<.5; s.blobs.push({x:side?rnd(-4,10):w-rnd(-4,10),y:h-Math.pow(Math.random(),1.5)*h*.55,r:rnd(14,34),a:rnd(.1,.25)}); }
-    for(i=0;i<30;i++){
-      var sd = Math.random(), bx, by;
-      if(sd < .6){ bx = rnd(6,w-6); by = h-rnd(1,34); } else { bx = sd < .8 ? rnd(1,8) : w-rnd(1,8); by = h-rnd(4,h*.4); }
-      s.embers.push({x:bx,y:by,r:rnd(2.5,6.5),ph:rnd(0,6.28),sp:rnd(.9,2.6)});
-    }
-    soot.set(el,s); return s;
-  }
-  function addMark(el,x,y,big){
-    var arr = marks.get(el); if(!arr){ arr = []; marks.set(el,arr); }
-    var m = {x:x,y:y,r:big ? rnd(34,52) : rnd(11,20),t0:nowT,big:big,ph:rnd(0,6.28),b:[]};
-    for(var i=0;i<5;i++) m.b.push({dx:rnd(-.5,.5),dy:rnd(-.5,.5),s:rnd(.45,.8)});
-    arr.push(m); if(arr.length > 70) arr.shift();
-    kick();
-  }
-  function drawMark(m,ox,oy,now){
-    var age = now-m.t0, LIFE = m.big ? 26 : 16, fade = 1-Math.max(0,(age-LIFE*.55)/(LIFE*.45));
-    if(fade <= 0) return false;
-    var R = m.r*(.7+.3*Math.min(1,age/.4)), x = ox+m.x, y = oy+m.y, k;
-    ctx.globalAlpha = .48*fade;
-    for(k=0;k<m.b.length;k++){ var b = m.b[k], rr = R*b.s*1.7; ctx.drawImage(SOOT,x+b.dx*R-rr,y+b.dy*R-rr,rr*2,rr*2); }
-    var hot = Math.exp(-age/(m.big ? 4.2 : 2.6)), flick = .75+.25*Math.sin(now*9+m.ph)*Math.sin(now*5.3+m.ph*2);
-    var glow = (hot*.95+.16*fade*Math.abs(Math.sin(now*2.2+m.ph)))*flick;
-    ctx.globalAlpha = Math.min(1,glow)*fade; var er = R*(1.15+.35*hot); ctx.drawImage(EMBER,x-er,y-er,er*2,er*2);
-    if(age < 2.2){ ctx.globalAlpha = Math.min(1,hot*1.1)*flick; var hr = R*.75; ctx.drawImage(HOT,x-hr,y-hr,hr*2,hr*2); }
-    for(k=0;k<5;k++){
-      var sa = age-k*.28; if(sa <= 0 || sa > 2.6) continue;
-      var sp = sa/2.6, sr = R*(.5+sp*1.3), sx = x+Math.sin(k*2.1+m.ph+sa*1.3)*R*.5*(.5+sp), sy = y-sa*(m.big?30:20)-R*.2;
-      ctx.globalAlpha = (1-sp)*.55; ctx.drawImage(SMOKE,sx-sr,sy-sr,sr*2,sr*2);
-    }
-    return true;
-  }
-  function draw(now){
-    nowT = now; ctx.setTransform(D,0,0,D,0,0); ctx.clearRect(0,0,W,H);
-    var gr = cv.getBoundingClientRect();
-    grid.querySelectorAll(".card").forEach(function(el){
-      var r = el.getBoundingClientRect(); if(r.width < 2) return;
-      var ox = r.left-gr.left, oy = r.top-gr.top, w = r.width, h = r.height, s = sootFor(el,w,h), i;
-      ctx.save(); ctx.beginPath(); ctx.rect(ox,oy,w,h); ctx.clip();
-      ctx.globalAlpha = 1; var sg = ctx.createLinearGradient(0,oy+h-30,0,oy+h); sg.addColorStop(0,"rgba(10,6,4,0)"); sg.addColorStop(1,"rgba(10,6,4,.55)");
-      ctx.fillStyle = sg; ctx.fillRect(ox,oy+h-30,w,30);
-      for(i=0;i<s.blobs.length;i++){ var b = s.blobs[i]; ctx.globalAlpha = b.a; ctx.drawImage(SOOT,ox+b.x-b.r,oy+b.y-b.r,b.r*2,b.r*2); }
-      for(i=0;i<s.embers.length;i++){
-        var e = s.embers[i], br = reduce ? .5 : Math.pow(Math.max(0,Math.sin(now*e.sp+e.ph)),2.5);
-        if(br < .04) continue; var er = e.r*(1+br*.8);
-        ctx.globalAlpha = Math.min(1,br*.95); ctx.drawImage(EMBER,ox+e.x-er*2,oy+e.y-er*2,er*4,er*4);
-        ctx.globalAlpha = Math.min(1,br); ctx.drawImage(HOT,ox+e.x-er*.8,oy+e.y-er*.8,er*1.6,er*1.6);
-      }
-      var arr = marks.get(el);
-      if(arr){ for(i=arr.length-1;i>=0;i--) if(!drawMark(arr[i],ox,oy,now)) arr.splice(i,1); }
-      ctx.restore();
-    });
-    ctx.globalAlpha = 1;
-  }
-  function busy(){ return false; }
-  function loop(ts){ raf = 0; if(!vis || document.hidden) return; draw(ts/1000); raf = requestAnimationFrame(loop); }
-  function kick(){ if(!raf && vis && !document.hidden && !reduce) raf = requestAnimationFrame(loop); }
-  new ResizeObserver(function(){ size(); draw(performance.now()/1000); }).observe(grid);
-  new IntersectionObserver(function(es){ vis = es[0].isIntersecting; kick(); },{rootMargin:"100px"}).observe(grid);
-  document.addEventListener("visibilitychange", kick);
-  var last = {x:-999,y:-999,el:null};
-  function local(e){ var c = e.target.closest && e.target.closest(".card"); if(!c) return null; var r = c.getBoundingClientRect(); return {el:c,x:e.clientX-r.left,y:e.clientY-r.top}; }
-  grid.addEventListener("pointermove",function(e){
-    if(reduce || e.pointerType !== "mouse") return; var p = local(e); if(!p) return;
-    if(p.el !== last.el || Math.hypot(p.x-last.x,p.y-last.y) > 30){ last = p; nowT = performance.now()/1000; addMark(p.el,p.x,p.y,false); }
-  });
-  grid.addEventListener("pointerdown",function(e){
-    if(reduce) return; var p = local(e); if(!p) return; nowT = performance.now()/1000; addMark(p.el,p.x,p.y,true);
-  });
-  grid.addEventListener("pointerleave",function(){ last = {x:-999,y:-999,el:null}; });
-  size(); draw(performance.now()/1000); kick();
 })();
 </script>
 <script>
