@@ -285,6 +285,55 @@ html.reduce .card{animation:none!important;translate:none}
 @media (max-width:640px){.emblem-wrap{width:min(62vw,240px)}}
 html.reduce .emblem,html.reduce .wordmark,html.reduce .logo-mark,html.reduce .emblem-wrap::after,html.reduce .word-wrap::after{animation:none!important}
 html.reduce .emblem-wrap{transition:none;transform:none!important}
+
+/* ===== Logo red theme (everything except the Projects section) ===== */
+:root{--red:#e5303f;--red-d:#a8141f;--blue:#2f86ff}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--red:#ff4d5a;--red-d:#c4202e;--blue:#4aa3ff}}
+:root[data-theme="dark"]{--red:#ff4d5a;--red-d:#c4202e;--blue:#4aa3ff}
+@keyframes flow{to{background-position:200% 0}}
+@keyframes beacon{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 55%,transparent)}70%,100%{box-shadow:0 0 0 16px transparent}}
+@keyframes redglow{from{box-shadow:0 0 0 1px color-mix(in srgb,var(--red) 35%,transparent),0 0 8px -2px color-mix(in srgb,var(--red) 40%,transparent)}to{box-shadow:0 0 0 1px color-mix(in srgb,var(--red) 70%,transparent),0 0 22px -2px color-mix(in srgb,var(--red) 65%,transparent)}}
+@keyframes ping{0%,100%{transform:rotate(45deg) scale(1);opacity:1}50%{transform:rotate(45deg) scale(.55);opacity:.45}}
+
+header.top::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--red),var(--blue),var(--red),transparent) 0 0/200% 100%;opacity:.8;animation:flow 6s linear infinite}
+.progress{background:linear-gradient(90deg,var(--red),var(--blue))}
+nav a:not([href="#projects"])::after{height:2px;background:linear-gradient(90deg,var(--red),var(--blue),var(--red)) 0 0/200% 100%;animation:flow 3s linear infinite}
+nav a:not([href="#projects"]):hover{color:var(--red)}
+header .theme{transition:border-color .2s,color .2s,box-shadow .2s,transform .2s}
+header .theme:hover{border-color:var(--red);color:var(--red);box-shadow:0 0 14px -3px color-mix(in srgb,var(--red) 60%,transparent)}
+.logo:hover{color:var(--red)}
+
+.hero .btn:not(.alt){background:linear-gradient(110deg,var(--red-d),var(--red),#ff8a5c,var(--red),var(--red-d)) 0 0/250% 100%;border-color:var(--red);color:#fff;animation:flow 5s linear infinite,beacon 2.6s ease-out infinite}
+.hero .btn:not(.alt):hover{box-shadow:0 0 28px -4px var(--red);filter:brightness(1.1)}
+.hero .btn.alt,#contact .btn.alt{border-color:var(--red);transition:background .2s,color .2s,box-shadow .2s,transform .2s}
+.hero .btn.alt:hover,#contact .btn.alt:hover{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 0 26px -4px var(--red)}
+
+#devlog .log details{position:relative}
+#devlog .log details::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--red),var(--blue));transform:scaleY(0);transform-origin:top;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#devlog .log details:hover::before,#devlog .log details[open]::before{transform:scaleY(1)}
+#devlog .log summary .mono::before{content:"";display:inline-block;width:.45rem;height:.45rem;margin-right:.55rem;background:var(--red);transform:rotate(45deg);animation:ping 2.4s ease-in-out infinite}
+#devlog .log summary:hover h3,#devlog .log details[open] summary h3{color:var(--red)}
+#devlog .log summary:hover .plus{color:var(--red)}
+#devlog .log summary:hover .tag{color:var(--red);border-color:var(--red)}
+
+#about,#contact{position:relative;border-top-color:transparent}
+#about::before,#contact::before{content:"";position:absolute;top:-1px;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--red) 30%,var(--blue) 70%,transparent) 0 0/200% 100%;animation:flow 7s linear infinite}
+section:not(#projects) .sec-head h2{position:relative;display:inline-block}
+section:not(#projects) .sec-head h2::after{content:"";display:block;height:4px;width:0;margin-top:.45rem;background:linear-gradient(90deg,var(--red),var(--blue),var(--red)) 0 0/200% 100%;animation:flow 4s linear infinite;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+section:not(#projects) .sec-head.in h2::after{width:3.4rem}
+section:not(#projects) .sec-head h2:hover::after{width:100%}
+#devlog .sec-head h2:hover,#about .sec-head h2:hover,#contact .sec-head h2:hover{color:var(--red)}
+
+#about .facts{position:relative;border-top-color:transparent}
+#about .facts::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),var(--blue),var(--red)) 0 0/200% 100%;animation:flow 5s linear infinite}
+#about .facts div:hover{background:color-mix(in srgb,var(--red) 10%,transparent);box-shadow:inset 3px 0 0 var(--red)}
+#about .facts div:hover dd{color:var(--red)}
+
+#contact .mail code{animation:redglow 3s ease-in-out infinite alternate;border-color:transparent}
+#contact .mail code:hover{border-color:var(--red)}
+footer span:first-child::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin-right:.6rem;background:var(--red);border-radius:50%;animation:beacon 2.2s ease-out infinite}
+.spark.red{background:var(--red)}
+html.reduce header.top::after,html.reduce #about::before,html.reduce #contact::before,html.reduce #about .facts::before,html.reduce nav a::after,html.reduce .hero .btn,html.reduce section .sec-head h2::after,html.reduce #devlog .log summary .mono::before,html.reduce #contact .mail code,html.reduce footer span:first-child::before{animation:none!important}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -884,9 +933,9 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   }
 
   /* sparks and ripples on click or tap */
-  function burst(x,y,n){
+  function burst(x,y,n,red){
     for(var i=0;i<n;i++){
-      var d = document.createElement("i"); d.className = "spark"; d.style.left = x+"px"; d.style.top = y+"px"; document.body.append(d);
+      var d = document.createElement("i"); d.className = "spark"+(red ? " red" : ""); d.style.left = x+"px"; d.style.top = y+"px"; document.body.append(d);
       var a = Math.PI*2*i/n + Math.random()*.6, r = 26+Math.random()*40;
       var an = d.animate([
         {transform:"translate(-50%,-50%) rotate(45deg) scale(1)",opacity:1},
@@ -904,7 +953,7 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   if(!reduce){
     document.addEventListener("pointerdown", function(e){
       var hit = e.target.closest && e.target.closest(INTERACTIVE);
-      burst(e.clientX,e.clientY,hit ? 12 : 5);
+      burst(e.clientX,e.clientY,hit ? 12 : 5,!(e.target.closest && e.target.closest("#projects")));
       var b = e.target.closest && e.target.closest(".btn,.chip,.theme"); if(b) ripple(b,e);
     },{passive:true});
     var tb = document.getElementById("theme");
