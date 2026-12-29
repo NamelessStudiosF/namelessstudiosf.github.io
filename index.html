@@ -826,9 +826,6 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   "float dm=abs(fract(x/5.-.5)-.5)*5./max(w,1e-4)/uD;float halo=exp(-dm*.16);"+
   "vec3 c=uBg;c=mix(c,uInk,ln*.12);c=mix(c,uAc,ln*.14*g);c=mix(c,uAc,halo*(.06+.22*g));c=mix(c,uAc,maj*(.26+.46*g));"+
   "c=mix(c,uAc,smoothstep(.55,.95,h)*.16);"+
-  "vec2 r=p-vec2(.55*uRes.x/uRes.y,.0);float ang=atan(r.y,r.x)/6.2831853+.5;float sw=fract(ang+uT*.09*uMv);"+
-  "float beam=pow(sw,9.)*smoothstep(1.4,.0,length(r));c+=uAc*beam*(.16+.22*g);"+
-  "float rings=abs(fract(length(r)*3.2)-.5);c=mix(c,uAc,(1.-smoothstep(0.,.012,rings))*.10*smoothstep(1.4,.2,length(r)));"+
   "o=vec4(c,1.);}";
   function sh(type,src){ var s = gl.createShader(type); gl.shaderSource(s,src); gl.compileShader(s); return gl.getShaderParameter(s,gl.COMPILE_STATUS) ? s : null; }
   var v = sh(gl.VERTEX_SHADER,vs), f = sh(gl.FRAGMENT_SHADER,fs);
@@ -846,7 +843,7 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
     return [.1,.1,.1];
   }
   var col = {}, colAt = -1e9;
-  function colors(now){ if(now-colAt > 400){ colAt = now; col.bg = rgb("--bg"); col.ink = rgb("--fg"); col.ac = rgb("--accent"); } }
+  function colors(now){ if(now-colAt > 400){ colAt = now; col.bg = rgb("--bg"); col.ink = rgb("--fg"); col.ac = rgb("--blue"); } }
   var mx = 0, my = 0, tx = 0, ty = 0, vis = true, raf = 0, W = 1, H = 1;
   function size(){
     var r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio||1,2);
