@@ -1,5 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Nameless Studio</title>
+<script>(function(){var r=matchMedia("(prefers-reduced-motion: reduce)").matches,s=null;try{s=localStorage.getItem("ns-motion")}catch(e){}if(s==="on")r=false;else if(s==="off")r=true;window.NS_REDUCE=r;if(r)document.documentElement.classList.add("reduce")})();</script>
 <meta name="description" content="Nameless Studio is an independent games and digital studio. Play Summit Ascent, Picket Ship and Target Rush in your browser and read our devlog.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -175,10 +176,8 @@ header.top{background:color-mix(in srgb,var(--bg) 76%,transparent);-webkit-backd
 .btn{transition:background .2s,color .2s,border-color .2s,transform .2s}
 .btn:hover{transform:translateY(-2px)}
 
-@media (prefers-reduced-motion:reduce){
-  .hero h1 .ch,.card,.redact .bar,.ticker-track{animation:none!important}
-  .card,.art-canvas,.btn,.log summary{transition:none!important}
-}
+html.reduce .hero h1 .ch,html.reduce .card,html.reduce .redact .bar,html.reduce .ticker-track{animation:none!important}
+html.reduce .card,html.reduce .art-canvas,html.reduce .btn,html.reduce .log summary{transition:none!important}
 @media (hover:none){.card{transform:none!important}}
 
 /* ===== Interaction layer ===== */
@@ -225,12 +224,10 @@ html.theme-anim *{transition:background-color .55s,color .55s,border-color .55s!
 .cur-ring.is-link{width:64px;height:64px;background:rgba(255,255,255,.22)}
 .cur-ring.press{width:22px;height:22px;background:rgba(255,255,255,.4)}
 .cur-on .cur-dot,.cur-on .cur-ring{opacity:1}
-@media (prefers-reduced-motion:reduce){
-  .rv{transform:none!important;transition:none!important}
-  .cur-dot,.cur-ring,.spark,.ripple,.progress{display:none!important}
-  .btn,.theme,.chip,.logo i,.facts div,.sec-head h2{transition:none!important;transform:none!important}
-  .log details[open] .post{animation:none}
-}
+html.reduce .rv{transform:none!important;transition:none!important}
+html.reduce .cur-dot,html.reduce .cur-ring,html.reduce .spark,html.reduce .ripple,html.reduce .progress{display:none!important}
+html.reduce .btn,html.reduce .theme,html.reduce .chip,html.reduce .logo i,html.reduce .facts div,html.reduce .sec-head h2{transition:none!important;transform:none!important}
+html.reduce .log details[open] .post{animation:none}
 @media (hover:none){.btn,.theme{transform:none!important}}
 
 /* ===== Frost ticker ===== */
@@ -244,11 +241,11 @@ html.theme-anim *{transition:background-color .55s,color .55s,border-color .55s!
 .ticker span:nth-child(3n+3){-webkit-text-stroke-color:color-mix(in srgb,var(--fg) 55%,var(--frost-hi))}
 @keyframes frostshine{from{background-position:0% 0}to{background-position:100% 0}}
 @keyframes frostglow{from{filter:drop-shadow(0 0 2px color-mix(in srgb,var(--frost-hi) 20%,transparent))}to{filter:drop-shadow(0 0 12px color-mix(in srgb,var(--frost-hi) 75%,transparent))}}
-@media (prefers-reduced-motion:reduce){.ticker span,.ticker span:nth-child(3n+1){animation:none!important}}
+html.reduce .ticker span,html.reduce .ticker span:nth-child(3n+1){animation:none!important}
 
 /* ===== Floating fire cards ===== */
 #grid{position:relative;isolation:isolate}
-.fire-fx{position:absolute;left:-70px;right:-70px;top:-24px;bottom:-130px;width:calc(100% + 140px);height:calc(100% + 154px);z-index:-1;pointer-events:none;display:block}
+.fire-fx{position:absolute;left:-70px;right:-70px;top:-30px;bottom:-130px;width:calc(100% + 140px);height:calc(100% + 160px);z-index:-1;pointer-events:none;display:block}
 .card{animation:cardin .9s cubic-bezier(.2,.8,.2,1) backwards,floaty 7s ease-in-out infinite;animation-delay:0s,-1s;
   border-color:color-mix(in srgb,#ff7a2f 38%,var(--line));box-shadow:0 0 30px -12px rgba(255,120,40,.5)}
 .card:nth-child(2){animation-delay:.1s,-3.2s}
@@ -258,9 +255,11 @@ html.theme-anim *{transition:background-color .55s,color .55s,border-color .55s!
 .card:hover{border-color:#ff8a3d;box-shadow:0 0 44px -8px rgba(255,120,40,.75),0 26px 60px -26px rgba(255,90,20,.6)}
 .card::after{background:radial-gradient(280px circle at var(--mx,50%) var(--my,0%),rgba(255,140,50,.22),transparent 65%)}
 .links a:hover{color:#ff8a3d}
+.lbl-s{display:none}
+@media (max-width:560px){.lbl-l{display:none}.lbl-s{display:inline}}
 @media (max-width:900px){.fire-fx{left:-14px;right:-14px;width:calc(100% + 28px)}}
 html{overflow-x:clip}
-@media (prefers-reduced-motion:reduce){.card{animation:none!important;translate:none}}
+html.reduce .card{animation:none!important;translate:none}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -269,9 +268,10 @@ html{overflow-x:clip}
     <a class="logo" href="#top" aria-label="Nameless Studio, back to top"><i></i>Nameless Studio</a>
     <nav aria-label="Main">
       <a href="#projects">Projects</a>
-      <a href="#devlog">Devlog</a>
+      <a class="hide-sm" href="#devlog">Devlog</a>
       <a class="hide-sm" href="#about">About</a>
       <a class="hide-sm" href="#contact">Contact</a>
+      <button class="theme" id="motion" type="button" aria-pressed="true" aria-label="Turn animations on or off">Motion</button>
       <button class="theme" id="theme" type="button" aria-label="Switch colour theme">Theme</button>
     </nav>
   </div>
@@ -343,7 +343,7 @@ html{overflow-x:clip}
 <script>
 /* Procedural game artwork: drawn live on canvas at up to 2x device resolution. */
 (function(){
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = !!window.NS_REDUCE;
   var items = new Set(), raf = 0, T2 = Math.PI * 2;
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function(es){
     es.forEach(function(e){ e.target._vis = e.isIntersecting; if(e.isIntersecting) kick(); });
@@ -737,7 +737,7 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
 /* Hero background: a WebGL2 shader of drifting topographic contours with a radar sweep. */
 (function(){
   var cv = document.getElementById("hero-fx"); if(!cv) return;
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = !!window.NS_REDUCE;
   var gl = cv.getContext("webgl2",{antialias:false,alpha:false,powerPreference:"low-power"});
   if(!gl){ cv.hidden = true; return; }
   var vs = "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
@@ -826,7 +826,7 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
 <script>
 /* Interaction layer: cursor follower, click sparks, ripples, magnetic buttons, scroll reveals, progress bar. */
 (function(){
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = !!window.NS_REDUCE;
   var fine = matchMedia("(hover:hover) and (pointer:fine)").matches;
   var root = document.documentElement;
   var INTERACTIVE = "a,button,summary,.card,.chip,code";
@@ -927,7 +927,7 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
 /* Frost on the title strip: ice crystals grow and melt in a loop, with drifting flakes, twinkles and a glint sweep. */
 (function(){
   var tk = document.querySelector(".ticker"); if(!tk) return;
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = !!window.NS_REDUCE;
   var cv = document.createElement("canvas"); cv.className = "ticker-fx"; cv.setAttribute("aria-hidden","true"); tk.append(cv);
   var ctx = cv.getContext("2d"); if(!ctx) return;
   var CYC = 12, W = 1, H = 1, D = 1, crystals = [], flakes = [], vis = true, raf = 0;
@@ -1010,85 +1010,94 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
 })();
 </script>
 <script>
-/* Fire behind the floating project cards: one canvas, particles spawned from each card's sides and underside. */
+/* Real-time fire: a WebGL2 shader draws flames licking up from each project card, with sparks and a warm glow. */
 (function(){
   var grid = document.getElementById("grid"); if(!grid) return;
-  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduce = !!window.NS_REDUCE;
   var cv = document.createElement("canvas"); cv.className = "fire-fx"; cv.setAttribute("aria-hidden","true"); grid.prepend(cv);
-  var ctx = cv.getContext("2d"); if(!ctx) return;
-  var D = 1, W = 1, H = 1, parts = [], vis = true, raf = 0, last = 0, acc = 0, light = false, lightAt = -1e9, time = 0;
-  var STOPS = [[0,[255,246,200]],[.25,[255,200,80]],[.5,[255,120,30]],[.78,[200,40,10]],[1,[70,16,10]]];
-  var sprites = [];
-  function heat(t){
-    for(var i=1;i<STOPS.length;i++) if(t <= STOPS[i][0]){
-      var a = STOPS[i-1], b = STOPS[i], f = (t-a[0])/(b[0]-a[0]);
-      return [a[1][0]+(b[1][0]-a[1][0])*f,a[1][1]+(b[1][1]-a[1][1])*f,a[1][2]+(b[1][2]-a[1][2])*f];
-    }
-    return STOPS[STOPS.length-1][1];
-  }
-  for(var i=0;i<16;i++){
-    var c = document.createElement("canvas"); c.width = c.height = 64; var g = c.getContext("2d"), col = heat(.14+i/15*.86);
-    var rg = g.createRadialGradient(32,32,0,32,32,32);
-    rg.addColorStop(0,"rgba("+col.map(Math.round).join(",")+",1)"); rg.addColorStop(.45,"rgba("+col.map(Math.round).join(",")+",.45)"); rg.addColorStop(1,"rgba("+col.map(Math.round).join(",")+",0)");
-    g.fillStyle = rg; g.fillRect(0,0,64,64); sprites.push(c);
-  }
-  function rand(a,b){ return a+Math.random()*(b-a); }
+  var gl = cv.getContext("webgl2",{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:"low-power"});
+  if(!gl){ cv.hidden = true; return; }
+  var vs = "#version 300 es\nin vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
+  var fs = "#version 300 es\nprecision highp float;out vec4 o;uniform vec2 uRes;uniform float uT,uD;uniform vec4 uC[8];uniform int uN;"+
+  "float hs(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}"+
+  "float nz(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}"+
+  "float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<5;i++){v+=a*nz(p);p=p*2.02+vec2(3.1,1.7);a*=.5;}return v;}"+
+  "void main(){"+
+  "vec2 P=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y)/uD;"+
+  "float heat=0.;"+
+  "for(int i=0;i<8;i++){if(i>=uN)break;vec4 c=uC[i];vec2 q=P-clamp(P,c.xy,c.zw);"+
+  "float v=clamp((c.w-P.y)/max(c.w-c.y,1.),0.,1.);"+
+  "float sx=q.x/(24.+16.*hs(vec2(float(i),1.)));"+
+  "float sy=q.y>0.?q.y/118.:-q.y/30.;"+
+  "float d=length(vec2(sx,sy));"+
+  "float h=clamp(1.-d,0.,1.);"+
+  "if(q.y<=0.)h*=mix(1.,.5,smoothstep(.0,1.,v));"+
+  "h*=.92+.12*sin(uT*11.+float(i)*2.3)+.05*sin(uT*23.+float(i));"+
+  "heat=max(heat,h);}"+
+  "float sway=(fbm(P*.016+vec2(0.,uT*.55))-.5)*46.;"+
+  "vec2 Q=vec2(P.x+sway,P.y);"+
+  "float n=fbm(vec2(Q.x*.034,Q.y*.017+uT*1.25));"+
+  "float n2=fbm(vec2(Q.x*.07+9.,Q.y*.034+uT*2.1));"+
+  "float f=heat*1.2+(n-.5)*1.15+(n2-.5)*.45-.2;"+
+  "float I=smoothstep(.04,.85,f);"+
+  "vec3 c1=vec3(.42,.03,.0),c2=vec3(1.,.26,.02),c3=vec3(1.,.68,.1),c4=vec3(1.,.96,.72);"+
+  "vec3 col=mix(c1,c2,smoothstep(0.,.35,I));col=mix(col,c3,smoothstep(.32,.68,I));col=mix(col,c4,smoothstep(.68,1.,I));"+
+  "float a=smoothstep(0.,.22,I);"+
+  "float glow=heat*heat*.30;"+
+  "vec3 rgb=col*a+vec3(1.,.38,.06)*glow*(1.-a);"+
+  "float al=clamp(a+glow*(1.-a),0.,1.);"+
+  "vec2 cell=floor(P/46.);float r=hs(cell),r2=hs(cell+7.3);"+
+  "float ph=fract(uT*(.10+.12*r)+r2);"+
+  "vec2 sp=(cell+vec2(.15+.7*r2+.08*sin(uT*3.+r*20.),1.-ph))*46.;"+
+  "float sk=smoothstep(2.2,.0,length(P-sp))*(1.-ph)*step(.6,r)*smoothstep(.1,.4,heat+.12);"+
+  "rgb+=vec3(1.,.8,.3)*sk;al=clamp(al+sk,0.,1.);"+
+  "o=vec4(rgb,al);}";
+  function sh(t,s){ var x = gl.createShader(t); gl.shaderSource(x,s); gl.compileShader(x); return gl.getShaderParameter(x,gl.COMPILE_STATUS) ? x : null; }
+  var v = sh(gl.VERTEX_SHADER,vs), f = sh(gl.FRAGMENT_SHADER,fs);
+  if(!v || !f){ cv.hidden = true; return; }
+  var pr = gl.createProgram(); gl.attachShader(pr,v); gl.attachShader(pr,f); gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){ cv.hidden = true; return; }
+  gl.useProgram(pr);
+  var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,buf); gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+  var loc = gl.getAttribLocation(pr,"p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+  var U = {}; ["uRes","uT","uD","uC","uN"].forEach(function(n){ U[n] = gl.getUniformLocation(pr,n); });
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA); gl.clearColor(0,0,0,0);
+  var D = 1, W = 1, H = 1, vis = true, raf = 0, rects = new Float32Array(32);
   function size(){
     var r = cv.getBoundingClientRect(); if(r.width < 2) return;
-    D = Math.min(window.devicePixelRatio||1,1.5); W = r.width; H = r.height;
-    var w = Math.round(W*D), h = Math.round(H*D); if(cv.width !== w || cv.height !== h){ cv.width = w; cv.height = h; }
-  }
-  function spawn(dt){
-    var cr = cv.getBoundingClientRect(), cards = grid.querySelectorAll(".card");
-    cards.forEach(function(el){
-      var r = el.getBoundingClientRect(); if(r.width < 2) return;
-      var L = r.left-cr.left, R = r.right-cr.left, T = r.top-cr.top, B = r.bottom-cr.top, w = r.width, h = r.height;
-      var nb = w*.42*dt, ns = h*.06*dt, k;
-      for(k=Math.floor(nb+Math.random());k>0;k--) parts.push({x:rand(L+10,R-10),y:B+rand(96,118),vx:rand(-10,10),vy:-rand(70,105),l:0,m:rand(.9,1.25),s:rand(14,26),p:rand(0,6),f:rand(.8,1.3)});
-      for(var side=0;side<2;side++) for(k=Math.floor(ns+Math.random());k>0;k--)
-        parts.push({x:(side?R:L)+rand(-5,5),y:rand(T+h*.4,B+30),vx:(side?1:-1)*rand(0,8),vy:-rand(50,95),l:0,m:rand(.7,1.1),s:rand(9,17),p:rand(0,6),f:rand(.8,1.2)});
-    });
-    if(parts.length > 1100) parts.splice(0,parts.length-1100);
-  }
-  function step(dt){
-    time += dt; spawn(dt);
-    for(var i=parts.length-1;i>=0;i--){
-      var p = parts[i]; p.l += dt; if(p.l >= p.m){ parts.splice(i,1); continue; }
-      p.x += (p.vx+Math.sin(time*4+p.p)*18)*dt; p.y += p.vy*dt;
-    }
+    D = Math.min(window.devicePixelRatio||1,1.25); var w = r.width*D, h = r.height*D;
+    if(w*h > 2.4e6){ var k = Math.sqrt(2.4e6/(w*h)); D *= k; w *= k; h *= k; }
+    W = Math.round(w); H = Math.round(h); if(cv.width !== W || cv.height !== H){ cv.width = W; cv.height = H; }
+    gl.viewport(0,0,W,H);
   }
   function draw(now){
-    if(now-lightAt > 500){ lightAt = now; var bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim(); if(bg[0] === "#" && bg.length === 7) light = (parseInt(bg.substr(1,2),16)*.3+parseInt(bg.substr(3,2),16)*.59+parseInt(bg.substr(5,2),16)*.11) > 140; }
-    ctx.setTransform(D,0,0,D,0,0); ctx.clearRect(0,0,W,H);
-    var cr = cv.getBoundingClientRect();
+    var cr = cv.getBoundingClientRect(), n = 0;
     grid.querySelectorAll(".card").forEach(function(el){
-      var r = el.getBoundingClientRect(); if(r.width < 2) return;
-      var cx = (r.left+r.right)/2-cr.left, by = r.bottom-cr.top+104, rw = r.width*.62;
-      var flick = .8+.2*Math.sin(time*7+cx);
-      ctx.save(); ctx.translate(cx,by); ctx.scale(1,.28);
-      var bg = ctx.createRadialGradient(0,0,0,0,0,rw);
-      bg.addColorStop(0,"rgba(255,120,30,"+(.55*flick)+")"); bg.addColorStop(1,"rgba(255,60,10,0)");
-      ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0,0,rw,0,6.2832); ctx.fill(); ctx.restore();
+      if(n >= 8) return; var r = el.getBoundingClientRect(); if(r.width < 2) return;
+      rects[n*4] = r.left-cr.left; rects[n*4+1] = r.top-cr.top; rects[n*4+2] = r.right-cr.left; rects[n*4+3] = r.bottom-cr.top; n++;
     });
-    ctx.globalCompositeOperation = light ? "source-over" : "lighter";
-    for(var i=0;i<parts.length;i++){
-      var p = parts[i], t = p.l/p.m, sz = p.s*(1-t*.6)*(1+.15*Math.sin(time*9+p.p));
-      ctx.globalAlpha = Math.pow(1-t,1.1)*(light ? .6 : .55);
-      ctx.drawImage(sprites[Math.min(15,Math.floor(t*16))],p.x-sz*.8,p.y-sz*2.7*p.f,sz*1.6,sz*3.2*p.f);
-    }
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = "source-over";
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform2f(U.uRes,W,H); gl.uniform1f(U.uT,reduce ? 4 : now/1000); gl.uniform1f(U.uD,D);
+    gl.uniform4fv(U.uC,rects); gl.uniform1i(U.uN,n);
+    gl.drawArrays(gl.TRIANGLES,0,3);
   }
-  function loop(now){
-    raf = 0; if(!vis || document.hidden){ last = 0; return; }
-    var dt = last ? Math.min(.05,(now-last)/1000) : .016; last = now;
-    step(dt); draw(now); raf = requestAnimationFrame(loop);
-  }
+  function loop(now){ raf = 0; if(!vis || document.hidden) return; draw(now); raf = requestAnimationFrame(loop); }
   function kick(){ if(!raf && vis && !document.hidden && !reduce) raf = requestAnimationFrame(loop); }
-  function still(){ parts = []; for(var i=0;i<110;i++) step(1/30); draw(performance.now()); }
-  new ResizeObserver(function(){ size(); if(reduce) still(); }).observe(grid);
-  new IntersectionObserver(function(es){ vis = es[0].isIntersecting; if(vis) last = 0; kick(); },{rootMargin:"150px"}).observe(grid);
-  document.addEventListener("visibilitychange", function(){ last = 0; kick(); });
-  size(); if(reduce) still(); else kick();
+  new ResizeObserver(function(){ size(); draw(performance.now()); }).observe(grid);
+  new IntersectionObserver(function(es){ vis = es[0].isIntersecting; kick(); },{rootMargin:"200px"}).observe(grid);
+  document.addEventListener("visibilitychange", kick);
+  size(); draw(performance.now()); kick();
+})();
+</script>
+<script>
+(function(){
+  var b = document.getElementById("motion"); if(!b) return;
+  var on = !window.NS_REDUCE;
+  b.innerHTML = '<span class="lbl-l">Motion: </span><span class="lbl-s">FX: </span>' + (on ? "On" : "Off"); b.setAttribute("aria-pressed",String(on));
+  b.addEventListener("click", function(){
+    try{ localStorage.setItem("ns-motion", on ? "off" : "on"); }catch(e){}
+    location.reload();
+  });
 })();
 </script>
 </body></html>
