@@ -334,6 +334,12 @@ section:not(#projects) .sec-head h2:hover::after{width:100%}
 footer span:first-child::before{content:"";display:inline-block;width:.5rem;height:.5rem;margin-right:.6rem;background:var(--red);border-radius:50%;animation:beacon 2.2s ease-out infinite}
 .spark.red{background:var(--red)}
 html.reduce header.top::after,html.reduce #about::before,html.reduce #contact::before,html.reduce #about .facts::before,html.reduce nav a::after,html.reduce .hero .btn,html.reduce section .sec-head h2::after,html.reduce #devlog .log summary .mono::before,html.reduce #contact .mail code,html.reduce footer span:first-child::before{animation:none!important}
+
+/* ===== Title strip pinned to the bottom of the screen ===== */
+.ticker{position:fixed;left:0;right:0;bottom:0;width:auto;margin:0;z-index:9;padding-block:1.35rem calc(1.35rem + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:0}
+.ticker span{font-size:clamp(1.15rem,2.8vw,1.9rem);padding-inline:.9rem}
+.ticker i{width:.65rem;height:.65rem}
+body{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -361,8 +367,6 @@ html.reduce header.top::after,html.reduce #about::before,html.reduce #contact::b
       <a class="btn alt" href="#devlog">Read the devlog</a>
     </div>
   </div>
-
-  <div class="ticker" aria-hidden="true"><div class="ticker-track"><div class="ticker-set"><span>Summit Ascent</span><i></i><span>Picket Ship</span><i></i><span>Target Rush</span><i></i></div><div class="ticker-set"><span>Summit Ascent</span><i></i><span>Picket Ship</span><i></i><span>Target Rush</span><i></i></div></div></div>
 
   <section id="projects" aria-labelledby="h-projects">
     <div class="sec-head">
@@ -412,6 +416,8 @@ html.reduce header.top::after,html.reduce #about::before,html.reduce #contact::b
     <span>Built to read on phone and PC</span>
   </footer>
 </main>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-track"><div class="ticker-set"><span>Summit Ascent</span><i></i><span>Picket Ship</span><i></i><span>Target Rush</span><i></i></div><div class="ticker-set"><span>Summit Ascent</span><i></i><span>Picket Ship</span><i></i><span>Target Rush</span><i></i></div></div></div>
 
 <script>
 /* Procedural game artwork: drawn live on canvas at up to 2x device resolution. */
@@ -1011,12 +1017,12 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   }
   function rgba(c,a){ return "rgba("+c[0]+","+c[1]+","+c[2]+","+Math.max(0,Math.min(1,a)).toFixed(3)+")"; }
   function build(){
-    spikes = []; var w = W/D;
+    spikes = []; var w = W/D, sc = Math.min(1,(H/D)/105);
     for(var side=0; side<2; side++){
       for(var x=rnd(0,10); x<w; x+=rnd(15,32)){
-        var big = Math.random() < .22, len = big ? rnd(26,40) : rnd(9,22), wd = Math.max(5,Math.min(15,len*rnd(.28,.42))), lean = rnd(-.28,.28)*len, ph = rnd(0,6.28);
+        var big = Math.random() < .22, len = (big ? rnd(26,40) : rnd(9,22))*sc, wd = Math.max(4,Math.min(15,len*rnd(.28,.42))), lean = rnd(-.28,.28)*len, ph = rnd(0,6.28);
         spikes.push({x:x,top:side===0,len:len,w:wd,lean:lean,ph:ph});
-        if(len > 16){
+        if(len > 16*sc){
           spikes.push({x:x-wd*.7,top:side===0,len:len*rnd(.42,.58),w:wd*.55,lean:lean-rnd(2,6),ph:ph+1});
           spikes.push({x:x+wd*.7,top:side===0,len:len*rnd(.35,.5),w:wd*.5,lean:lean+rnd(2,6),ph:ph+2});
         }
