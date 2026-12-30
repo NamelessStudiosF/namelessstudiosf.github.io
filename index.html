@@ -359,6 +359,22 @@ body{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
 @keyframes lava{from{opacity:.16}to{opacity:.4}}
 @keyframes ember{0%{opacity:0;transform:translateY(0)}20%{opacity:.95}100%{opacity:0;transform:translateY(-26px)}}
 html.reduce #crack,html.reduce .zt.zoomed{display:none;scale:1}
+
+/* ===== Boxed tabs with a sliding glow pill ===== */
+.tabs{position:relative;display:flex;align-items:center;gap:.15rem;padding:4px;border-radius:12px;border:1px solid transparent;background:linear-gradient(color-mix(in srgb,var(--bg) 72%,transparent),color-mix(in srgb,var(--bg) 72%,transparent)) padding-box,linear-gradient(90deg,var(--red),var(--blue),var(--red)) 0 0/200% 100% border-box;animation:flow 5s linear infinite;box-shadow:0 0 22px -6px color-mix(in srgb,var(--blue) 55%,transparent),0 0 16px -8px color-mix(in srgb,var(--red) 55%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.tabs a{position:relative;z-index:1;padding:.42rem .9rem;border-radius:8px;transition:color .25s,text-shadow .25s}
+.tabs a::after{display:none!important}
+.tabs a:hover,.tabs a[aria-current]{color:var(--fg)}
+.tabs a:not([href="#projects"]):hover{color:var(--fg)}
+.tabs a:hover{text-shadow:0 0 12px color-mix(in srgb,var(--blue) 80%,transparent)}
+.tabs .pill{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:8px;opacity:0;pointer-events:none;overflow:hidden;background:linear-gradient(135deg,color-mix(in srgb,var(--red) 38%,transparent),color-mix(in srgb,var(--blue) 38%,transparent));border:1px solid color-mix(in srgb,var(--blue) 60%,var(--red));box-shadow:0 0 18px -2px color-mix(in srgb,var(--red) 55%,transparent),0 0 22px -4px color-mix(in srgb,var(--blue) 70%,transparent),inset 0 0 12px color-mix(in srgb,var(--blue) 30%,transparent);transition:left .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.tabs .pill.on{opacity:1}
+.tabs .pill::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%) -150% 0/60% 100% no-repeat;animation:pillshine 2.6s ease-in-out infinite}
+@keyframes pillshine{to{background-position:250% 0}}
+html.reduce .tabs,html.reduce .tabs .pill::after{animation:none!important}
+html.reduce .tabs .pill{transition:none}
+@media (max-width:420px){nav{gap:.35rem!important}header.top .wrap{gap:.5rem}header.top .logo{font-size:.85rem;gap:.4rem}header.top .logo-mark{width:30px;height:auto}.tabs a{padding:.36rem .45rem;font-size:.82rem}nav .theme{padding-inline:.5rem;font-size:.68rem}}
+@media (max-width:560px){.tabs{padding:3px}.tabs a{padding:.38rem .55rem;font-size:.88rem}.tabs .pill{top:3px;bottom:3px}}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -366,10 +382,12 @@ html.reduce #crack,html.reduce .zt.zoomed{display:none;scale:1}
   <div class="wrap">
     <a class="logo" href="#top" aria-label="Nameless Studio, back to top"><img class="logo-mark" src="logo-emblem.png" alt="" width="40" height="35">Nameless Studio</a>
     <nav aria-label="Main">
-      <a href="#projects">Projects</a>
-      <a class="hide-sm" href="#devlog">Devlog</a>
-      <a class="hide-sm" href="#about">About</a>
-      <a class="hide-sm" href="#contact">Contact</a>
+      <div class="tabs" id="tabs"><i class="pill" aria-hidden="true"></i>
+        <a href="#projects">Projects</a>
+        <a class="hide-sm" href="#devlog">Devlog</a>
+        <a class="hide-sm" href="#about">About</a>
+        <a class="hide-sm" href="#contact">Contact</a>
+      </div>
       <button class="theme" id="motion" type="button" aria-pressed="true" aria-label="Turn animations on or off">Motion</button>
       <button class="theme" id="theme" type="button" aria-label="Switch colour theme">Theme</button>
     </nav>
@@ -1284,6 +1302,30 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   });
   addEventListener("scroll",hide,{passive:true});
   addEventListener("resize",hide);
+})();
+</script>
+<script>
+/* Sliding pill behind the tabs */
+(function(){
+  var box=document.getElementById("tabs"); if(!box) return;
+  var pill=box.querySelector(".pill"), links=[].slice.call(box.querySelectorAll("a")), hov=null;
+  function vis(a){return a&&a.offsetParent!==null}
+  function active(){for(var i=0;i<links.length;i++) if(links[i].hasAttribute("aria-current")&&vis(links[i])) return links[i]; return null}
+  function place(a){
+    if(!a){pill.classList.remove("on");return}
+    pill.style.left=a.offsetLeft+"px"; pill.style.width=a.offsetWidth+"px"; pill.classList.add("on");
+  }
+  function update(){place(hov&&vis(hov)?hov:active())}
+  links.forEach(function(a){
+    a.addEventListener("pointerenter",function(){hov=a;update()});
+    a.addEventListener("focus",function(){hov=a;update()});
+  });
+  box.addEventListener("pointerleave",function(){hov=null;update()});
+  box.addEventListener("focusout",function(){hov=null;update()});
+  new MutationObserver(update).observe(box,{attributes:true,attributeFilter:["aria-current"],subtree:true});
+  addEventListener("resize",update); addEventListener("load",update);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(update);
+  update();
 })();
 </script>
 </body></html>
