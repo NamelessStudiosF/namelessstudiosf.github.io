@@ -343,20 +343,20 @@ body{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
 
 /* ===== Zoom + volcanic crack on hover (Devlog, About, Contact) ===== */
 .zt{transition:scale .45s cubic-bezier(.2,.8,.2,1),background .25s,padding .3s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s,color .25s}
-.zt.zoomed{scale:1.045;position:relative;z-index:6;background:transparent!important;box-shadow:none!important}
+.zt.zoomed{text-shadow:0 0 2px var(--bg),0 0 4px var(--bg),0 0 7px var(--bg),0 0 10px var(--bg),0 0 14px var(--bg);scale:1.045;position:relative;z-index:6;background:transparent!important;box-shadow:none!important}
 #devlog .log summary.zt.zoomed{scale:1.03;padding-inline:1rem}
 #crack{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1)}
 #crack.on{opacity:1;transform:none}
 #crack .panel{position:absolute;inset:0;border-radius:12px;border:1px solid color-mix(in srgb,var(--red) 45%,var(--line));background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(255,90,40,.20),transparent 70%),color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);box-shadow:0 20px 50px -14px rgba(0,0,0,.6),0 0 46px -10px rgba(255,80,40,.45),inset 0 0 28px -8px rgba(255,90,40,.35)}
-#crack svg{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,90,40,.85))}
+#crack svg{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 0 4px rgba(255,90,40,.6))}
 #crack path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
 #crack.on path{stroke-dashoffset:0;transition:stroke-dashoffset .6s cubic-bezier(.3,.7,.2,1)}
-#crack .g{stroke:#ff3d2e;stroke-width:6;opacity:.38;animation:lava 1.6s ease-in-out infinite alternate}
-#crack .m{stroke:#ff8a1f;stroke-width:3}
-#crack .c{stroke:#ffe9b0;stroke-width:1.2}
+#crack .g{stroke:#ff3d2e;stroke-width:5;opacity:.3;animation:lava 1.6s ease-in-out infinite alternate}
+#crack .m{stroke:#ff8a1f;stroke-width:2.2;opacity:.85}
+#crack .c{stroke:#ffe9b0;stroke-width:1;opacity:.9}
 #crack circle{fill:#ffb347;opacity:0}
 #crack.on circle{animation:ember 1.6s ease-out infinite}
-@keyframes lava{from{opacity:.22}to{opacity:.55}}
+@keyframes lava{from{opacity:.16}to{opacity:.4}}
 @keyframes ember{0%{opacity:0;transform:translateY(0)}20%{opacity:.95}100%{opacity:0;transform:translateY(-26px)}}
 html.reduce #crack,html.reduce .zt.zoomed{display:none;scale:1}
 </style>
@@ -1269,6 +1269,10 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
     if(e.pointerType&&e.pointerType!=="mouse") return;
     show(el);
   });
+  document.addEventListener("pointermove",function(e){
+    if(cur||(e.pointerType&&e.pointerType!=="mouse")) return;
+    var el=e.target.closest&&e.target.closest(SEL); if(el) show(el);
+  },{passive:true});
   document.addEventListener("pointerout",function(e){
     if(!cur) return; var to=e.relatedTarget;
     if(to&&cur.contains(to)) return; hide();
