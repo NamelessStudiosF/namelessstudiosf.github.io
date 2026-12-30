@@ -340,6 +340,25 @@ html.reduce header.top::after,html.reduce #about::before,html.reduce #contact::b
 .ticker span{font-size:clamp(1.15rem,2.8vw,1.9rem);padding-inline:.9rem}
 .ticker i{width:.65rem;height:.65rem}
 body{padding-bottom:calc(6rem + env(safe-area-inset-bottom,0px))}
+
+/* ===== Zoom + volcanic crack on hover (Devlog, About, Contact) ===== */
+.zt{transition:scale .45s cubic-bezier(.2,.8,.2,1),background .25s,padding .3s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s,color .25s}
+.zt.zoomed{scale:1.045;position:relative;z-index:6;background:transparent!important;box-shadow:none!important}
+#devlog .log summary.zt.zoomed{scale:1.03;padding-inline:1rem}
+#crack{position:absolute;left:0;top:0;z-index:0;pointer-events:none;opacity:0;transform:scale(.96);transition:opacity .3s,transform .45s cubic-bezier(.2,.8,.2,1)}
+#crack.on{opacity:1;transform:none}
+#crack .panel{position:absolute;inset:0;border-radius:12px;border:1px solid color-mix(in srgb,var(--red) 45%,var(--line));background:radial-gradient(ellipse 60% 70% at 50% 50%,rgba(255,90,40,.20),transparent 70%),color-mix(in srgb,var(--bg) 78%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.2);backdrop-filter:blur(8px) saturate(1.2);box-shadow:0 20px 50px -14px rgba(0,0,0,.6),0 0 46px -10px rgba(255,80,40,.45),inset 0 0 28px -8px rgba(255,90,40,.35)}
+#crack svg{position:absolute;inset:0;overflow:visible;filter:drop-shadow(0 0 5px rgba(255,90,40,.85))}
+#crack path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}
+#crack.on path{stroke-dashoffset:0;transition:stroke-dashoffset .6s cubic-bezier(.3,.7,.2,1)}
+#crack .g{stroke:#ff3d2e;stroke-width:6;opacity:.38;animation:lava 1.6s ease-in-out infinite alternate}
+#crack .m{stroke:#ff8a1f;stroke-width:3}
+#crack .c{stroke:#ffe9b0;stroke-width:1.2}
+#crack circle{fill:#ffb347;opacity:0}
+#crack.on circle{animation:ember 1.6s ease-out infinite}
+@keyframes lava{from{opacity:.22}to{opacity:.55}}
+@keyframes ember{0%{opacity:0;transform:translateY(0)}20%{opacity:.95}100%{opacity:0;transform:translateY(-26px)}}
+html.reduce #crack,html.reduce .zt.zoomed{display:none;scale:1}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -1181,6 +1200,86 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
     try{ localStorage.setItem("ns-motion", on ? "off" : "on"); }catch(e){}
     location.reload();
   });
+})();
+</script>
+<script>
+/* Zoom + volcanic crack on hover */
+(function(){
+  if(window.NS_REDUCE) return;
+  var SEL="#devlog .log summary,#about .about p,#about .facts div,#contact-text,#contact .mail code,#contact #copy";
+  var NS="http://www.w3.org/2000/svg";
+  var box=document.createElement("div"); box.id="crack"; box.setAttribute("aria-hidden","true");
+  document.querySelectorAll(SEL).forEach(function(e){e.classList.add("zt")});
+  var cur=null, timer=0, par=null, parPos="";
+  function rnd(a,b){return a+Math.random()*(b-a)}
+  function walk(cx,cy,dir,w,h,pts){
+    var x=cx,y=cy,d="M"+x.toFixed(1)+" "+y.toFixed(1),ex=w*.5-4;
+    while(Math.abs(x-cx)<ex){
+      x+=dir*rnd(9,22); y+=rnd(-1,1)*Math.min(11,h*.16); y=cy+(y-cy)*.72;
+      d+="L"+x.toFixed(1)+" "+y.toFixed(1);
+      pts.push([x,y,dir]);
+    }
+    return d;
+  }
+  function fork(x,y,dir,h){
+    var d="M"+x.toFixed(1)+" "+y.toFixed(1),n=2+(Math.random()*3|0),up=Math.random()<.5?-1:1;
+    for(var i=0;i<n;i++){ x+=dir*rnd(5,12); y+=up*rnd(4,Math.max(6,h*.14)); d+="L"+x.toFixed(1)+" "+y.toFixed(1); }
+    return d;
+  }
+  function build(w,h){
+    var pts=[],cx=w/2,cy=h/2+rnd(-h*.06,h*.06);
+    var paths=[walk(cx,cy,-1,w,h,pts),walk(cx,cy,1,w,h,pts)];
+    for(var i=0;i<4&&pts.length;i++){var q=pts[Math.random()*pts.length|0];paths.push(fork(q[0],q[1],q[2],h));}
+    var html="";
+    paths.forEach(function(d){["g","m","c"].forEach(function(c){html+='<path class="'+c+'" pathLength="1" d="'+d+'"/>'})});
+    for(var k=0;k<6&&pts.length;k++){var e=pts[Math.random()*pts.length|0];html+='<circle r="'+rnd(1.2,2.2).toFixed(1)+'" cx="'+e[0].toFixed(1)+'" cy="'+e[1].toFixed(1)+'" style="animation-delay:'+(rnd(0,1.4)).toFixed(2)+'s"/>'}
+    return '<div class="panel"></div><svg width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'">'+html+'</svg>';
+  }
+  function show(el){
+    if(cur===el) return; hide();
+    cur=el; var r=el.getBoundingClientRect();
+    var S=el.matches("#devlog .log summary")?1.03:1.045, pad=12;
+    var w=r.width*S+pad*2, h=r.height*S+pad*2;
+    var inside=el.tagName==="SUMMARY";
+    if(inside){
+      w=el.offsetWidth+pad*2; h=el.offsetHeight+pad*2; par=null;
+      box.style.width=w+"px"; box.style.height=h+"px"; box.style.left=-pad+"px"; box.style.top=-pad+"px"; box.style.zIndex="-1";
+      box.innerHTML=build(Math.round(w),Math.round(h));
+      el.insertBefore(box,el.firstChild);
+    } else {
+      par=el.parentElement; parPos=par.style.position; box.style.zIndex="0";
+      if(getComputedStyle(par).position==="static") par.style.position="relative";
+      var pr=par.getBoundingClientRect();
+      box.style.width=w+"px"; box.style.height=h+"px";
+      box.style.left=(r.left+r.width/2-w/2-pr.left-par.clientLeft)+"px"; box.style.top=(r.top+r.height/2-h/2-pr.top-par.clientTop)+"px";
+      box.innerHTML=build(Math.round(w),Math.round(h));
+      par.insertBefore(box,el);
+    }
+    void box.offsetWidth;
+    box.classList.add("on"); el.classList.add("zoomed");
+  }
+  function hide(){
+    if(cur){cur.classList.remove("zoomed");cur=null}
+    box.classList.remove("on"); clearTimeout(timer);
+    if(box.parentNode) box.parentNode.removeChild(box);
+    if(par){par.style.position=parPos;par=null}
+  }
+  document.addEventListener("pointerover",function(e){
+    var el=e.target.closest&&e.target.closest(SEL); if(!el) return;
+    if(e.pointerType&&e.pointerType!=="mouse") return;
+    show(el);
+  });
+  document.addEventListener("pointerout",function(e){
+    if(!cur) return; var to=e.relatedTarget;
+    if(to&&cur.contains(to)) return; hide();
+  });
+  document.addEventListener("pointerdown",function(e){
+    if(!e.pointerType||e.pointerType==="mouse") return;
+    var el=e.target.closest&&e.target.closest(SEL); if(!el) return;
+    show(el); timer=setTimeout(hide,1300);
+  });
+  addEventListener("scroll",hide,{passive:true});
+  addEventListener("resize",hide);
 })();
 </script>
 </body></html>
