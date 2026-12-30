@@ -375,6 +375,20 @@ html.reduce .tabs,html.reduce .tabs .pill::after{animation:none!important}
 html.reduce .tabs .pill{transition:none}
 @media (max-width:420px){nav{gap:.35rem!important}header.top .wrap{gap:.5rem}header.top .logo{font-size:.85rem;gap:.4rem}header.top .logo-mark{width:30px;height:auto}.tabs a{padding:.36rem .45rem;font-size:.82rem}nav .theme{padding-inline:.5rem;font-size:.68rem}}
 @media (max-width:560px){.tabs{padding:3px}.tabs a{padding:.38rem .55rem;font-size:.88rem}.tabs .pill{top:3px;bottom:3px}}
+
+/* ===== Social links in Contact ===== */
+.socials{list-style:none;margin:2.2rem 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem}
+.socials li{position:relative;display:flex;flex-direction:column;gap:.3rem;padding:1rem 1.1rem;border:1px solid var(--line);background:color-mix(in srgb,var(--surface) 80%,transparent);border-radius:10px;transition:border-color .25s,box-shadow .25s}
+.socials li::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:2px;background:linear-gradient(var(--red),var(--blue))}
+.socials .mono{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.socials a{font-weight:600;font-size:1.1rem;color:var(--fg);text-decoration:none;overflow-wrap:anywhere}
+.socials a::before{content:"";position:absolute;inset:0;border-radius:10px}
+.socials a::after{content:" ↗";color:var(--red);display:inline-block;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.socials li:hover{border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent),0 0 26px -6px color-mix(in srgb,var(--blue) 60%,transparent)}
+.socials li:hover a{color:var(--red)}
+.socials li:hover a::after{transform:translate(3px,-3px)}
+.socials a:focus-visible{outline:none}
+.socials li:focus-within{outline:2px solid var(--blue);outline-offset:2px}
 </style>
 
 <canvas class="hero-fx" id="hero-fx" aria-hidden="true"></canvas>
@@ -446,6 +460,7 @@ html.reduce .tabs .pill{transition:none}
       </div>
       <div class="mono" id="contact-note" style="align-self:end"></div>
     </div>
+    <ul class="socials" id="socials" aria-label="Find us online"></ul>
   </section>
 
   <footer class="mono">
@@ -704,7 +719,12 @@ const SITE = {
   facts: [["Focus","Games & digital"],["Platforms","PC and mobile"],["Based in","Sweden"],["Founded","2026"]],
   contact: "For collaborations, press or just to say hello, write to the studio.",
   email: "hritwiklm10messi@gmail.com",
-  emailSample: false
+  emailSample: false,
+  social: [
+    ["Instagram","namelessdoz0","https://www.instagram.com/namelessdoz0"],
+    ["Facebook","NameLess Doez Zero","https://www.facebook.com/p/NameLess-Doez-Zero-61553402535123/"],
+    ["LinkedIn","Hritwik Kishore Dhar","https://www.linkedin.com/in/hritwik-kishore-dhar-a18350142/"]
+  ]
 };
 
 const PROJECTS = [
@@ -824,6 +844,10 @@ function renderStatic(){
   const f=$("#facts"); SITE.facts.forEach(([k,v])=>f.append(el("div",{},[el("dt",{class:"mono",text:k}),el("dd",{text:v})])));
   $("#contact-text").textContent = SITE.contact;
   $("#mail").textContent = SITE.email;
+  const soc=$("#socials"); (SITE.social||[]).forEach(([net,name,href])=>soc.append(el("li",{},[
+    el("span",{class:"mono",text:net}),
+    el("a",{href,target:"_blank",rel:"noopener noreferrer",text:name})
+  ])));
   $("#contact-note").textContent = SITE.emailSample ? "Placeholder address. Replace it with the studio's real one." : "";
   $("#year").textContent = "© " + new Date().getFullYear() + " Nameless Studio";
   $("#copy").addEventListener("click", async e=>{
@@ -966,7 +990,7 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
     /* gentle slide-in for text blocks (always visible, only moves) */
     if(!reduce){
       var ro = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("in"); ro.unobserve(e.target); } }); },{rootMargin:"0px 0px -8% 0px"});
-      document.querySelectorAll(".sec-head,.about p,.facts div,.log details,#contact .mail,#contact-text").forEach(function(el,i){
+      document.querySelectorAll(".sec-head,.about p,.facts div,.log details,#contact .mail,#contact-text,#contact .socials li").forEach(function(el,i){
         el.classList.add("rv"); el.style.transitionDelay = (i%4*70)+"ms"; ro.observe(el);
       });
     }
@@ -1224,7 +1248,7 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
 /* Zoom + volcanic crack on hover */
 (function(){
   if(window.NS_REDUCE) return;
-  var SEL="#devlog .log summary,#about .about p,#about .facts div,#contact-text,#contact .mail code,#contact #copy";
+  var SEL="#devlog .log summary,#about .about p,#about .facts div,#contact-text,#contact .mail code,#contact #copy,#contact .socials li";
   var NS="http://www.w3.org/2000/svg";
   var box=document.createElement("div"); box.id="crack"; box.setAttribute("aria-hidden","true");
   document.querySelectorAll(SEL).forEach(function(e){e.classList.add("zt")});
