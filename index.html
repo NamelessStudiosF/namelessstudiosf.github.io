@@ -160,7 +160,7 @@ header.top{background:color-mix(in srgb,var(--bg) 76%,transparent);-webkit-backd
 .ticker span{font-family:var(--f-display);font-weight:800;font-size:clamp(2rem,7vw,4.6rem);letter-spacing:-.03em;line-height:1;text-transform:uppercase;color:transparent;-webkit-text-stroke:1.5px var(--fg);padding-inline:1.2rem}
 .ticker span:nth-child(3n+1){color:var(--fg);-webkit-text-stroke:0}
 .ticker i{width:.9rem;height:.9rem;flex:none;background:var(--accent);transform:rotate(45deg)}
-@keyframes tick{to{transform:translateX(-50%)}}
+@keyframes tick{to{transform:translateX(calc(-1 * var(--tw,50%)))}}
 
 .card{position:relative;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .35s;will-change:transform;
   transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));animation:cardin .9s cubic-bezier(.2,.8,.2,1) backwards}
@@ -1349,6 +1349,23 @@ renderFilters(); renderProjects(); renderLog(); renderStatic();
   addEventListener("resize",update); addEventListener("load",update);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(update);
   update();
+})();
+</script>
+<script>
+/* Endless train loop for the bottom strip: fill the full width, enter from the right, exit left */
+(function(){
+  var tr=document.querySelector(".ticker-track"); if(!tr) return;
+  var first=tr.querySelector(".ticker-set"); if(!first) return;
+  function fit(){
+    [].slice.call(tr.querySelectorAll(".ticker-set")).slice(1).forEach(function(n){n.remove()});
+    var w=first.getBoundingClientRect().width; if(!w) return;
+    var n=Math.ceil(innerWidth/w)+1;
+    for(var i=0;i<n;i++) tr.appendChild(first.cloneNode(true));
+    tr.style.setProperty("--tw",w+"px");
+    tr.style.animationDuration=(w/70).toFixed(2)+"s";
+  }
+  fit(); addEventListener("resize",fit); addEventListener("load",fit);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
 })();
 </script>
 </body></html>
